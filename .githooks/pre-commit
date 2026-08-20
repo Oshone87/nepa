@@ -2,5 +2,11 @@
 set -eu
 
 repo_root=$(git rev-parse --show-toplevel)
+
+# Frontend lint
+cd "$repo_root/frontend"
+npm run lint
+
+# Contract clippy
 cd "$repo_root/contract/nepa_contract"
 cargo clippy -- -D warnings
