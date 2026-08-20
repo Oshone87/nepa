@@ -19,7 +19,7 @@ export interface NetworkError extends Error {
   type: ErrorType;
   statusCode?: number;
   isRetryable: boolean;
-  originalError?: any;
+  originalError?: unknown;
 }
 
 export interface NetworkConfig {
@@ -107,7 +107,7 @@ export class NetworkStatusService {
       const startTime = Date.now();
       
       // Try to fetch a small resource to check connectivity
-      const response = await fetch('https://www.google.com/favicon.ico', {
+      await fetch('https://www.google.com/favicon.ico', {
         method: 'HEAD',
         mode: 'no-cors',
         cache: 'no-cache'
@@ -125,7 +125,7 @@ export class NetworkStatusService {
         this.setStatus(NetworkStatus.ONLINE);
       }
       
-    } catch (error) {
+    } catch {
       this.updateMetrics(0, false);
       this.setStatus(NetworkStatus.OFFLINE);
     }

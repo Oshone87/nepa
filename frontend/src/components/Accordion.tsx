@@ -223,7 +223,8 @@ export const AccordionTrigger: React.FC<AccordionTriggerProps> = ({
   hideIcon = false,
   className = '',
 }) => {
-  const { toggleItem, disabled: accordionDisabled, size } = useAccordionContext();
+  const { toggleItem, size } = useAccordionContext();
+
   const { itemId, isOpen, isDisabled } = useAccordionItemContext();
 
   const handleClick = () => {
@@ -295,7 +296,7 @@ export const AccordionContent: React.FC<AccordionContentProps> = ({
       content.style.height = `${height}px`;
       
       // Force reflow
-      content.offsetHeight;
+      void content.offsetHeight;
       
       // Collapse
       requestAnimationFrame(() => {

@@ -1,12 +1,10 @@
-import { Transaction } from '../types';
-
 const BOOKMARKS_KEY = 'nepa_bookmarks';
 
 export interface Bookmark {
   id: string;
   type: 'transaction' | 'meter' | 'content';
   title: string;
-  data: any;
+  data: unknown;
   createdAt: string;
 }
 

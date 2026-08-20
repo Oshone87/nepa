@@ -177,7 +177,7 @@ export const Pagination: React.FC<PaginationProps> = ({
     } else {
       // Show pages around current page with ellipsis
       let start = Math.max(1, currentPage - halfVisible);
-      let end = Math.min(totalPages, start + maxVisiblePages - 1);
+      const end = Math.min(totalPages, start + maxVisiblePages - 1);
 
       // Adjust start if we're near the end
       if (end - start < maxVisiblePages - 1) {
@@ -455,8 +455,8 @@ export const Pagination: React.FC<PaginationProps> = ({
 };
 
 // Performance-optimized pagination hook
-export const usePaginationPerformance = (data: any[], pageSize: number) => {
-  const [visibleData, setVisibleData] = useState<any[]>([]);
+export const usePaginationPerformance = (data: unknown[], pageSize: number) => {
+  const [visibleData, setVisibleData] = useState<unknown[]>([]);
   const [startIndex, setStartIndex] = useState(0);
 
   useEffect(() => {

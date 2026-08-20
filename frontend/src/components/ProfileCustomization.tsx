@@ -14,7 +14,7 @@ interface UserProfile {
   sidebarCollapsed: boolean;
   notificationsEnabled: boolean;
   autoSave: boolean;
-  preferences?: Record<string, any>;
+  preferences?: Record<string, unknown>;
   createdAt: string;
   updatedAt: string;
 }
@@ -69,8 +69,10 @@ const currencies = [
 export const ProfileCustomization: React.FC<ProfileCustomizationProps> = ({
   profile,
   onUpdate,
-  currentTheme,
-  resolvedTheme
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  currentTheme: _currentTheme,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  resolvedTheme: _resolvedTheme
 }) => {
   const [formData, setFormData] = useState({
     bio: profile.bio || '',

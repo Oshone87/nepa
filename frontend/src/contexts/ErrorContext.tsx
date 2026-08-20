@@ -11,7 +11,7 @@ interface ErrorInfo {
 
 interface ErrorContextType {
   errors: ErrorInfo[];
-  addError: (error: NetworkError | any, context?: any) => string;
+  addError: (error: NetworkError | unknown, context?: unknown) => string;
   removeError: (id: string) => void;
   clearErrors: () => void;
   hasErrors: boolean;
@@ -27,8 +27,12 @@ interface ErrorProviderProps {
 export const ErrorProvider: React.FC<ErrorProviderProps> = ({ children }) => {
   const [errors, setErrors] = useState<ErrorInfo[]>([]);
 
-  const addError = useCallback((error: NetworkError | any, context?: any): string => {
-    const networkError = error.type ? error : ErrorHandler.classifyError(error);
+  const removeError = useCallback((id: string) => {
+    setErrors(prev => prev.filter(error => error.id !== id));
+  }, []);
+
+  const addError = useCallback((error: NetworkError | unknown, context?: unknown): string => {
+    const networkError = (error && typeof error === 'object' && 'type' in error) ? error as NetworkError : ErrorHandler.classifyError(error);
     const id = Date.now().toString() + Math.random().toString(36).substr(2, 9);
     
     const errorInfo: ErrorInfo = {
@@ -49,11 +53,7 @@ export const ErrorProvider: React.FC<ErrorProviderProps> = ({ children }) => {
     }
 
     return id;
-  }, []);
-
-  const removeError = useCallback((id: string) => {
-    setErrors(prev => prev.filter(error => error.id !== id));
-  }, []);
+  }, [removeError]);
 
   const clearErrors = useCallback(() => {
     setErrors([]);

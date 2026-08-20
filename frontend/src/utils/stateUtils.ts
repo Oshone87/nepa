@@ -99,7 +99,7 @@ export function createDebouncedStorageWriter<T>(
  * Create a cache manager with automatic expiry
  */
 export function createCacheManager(defaultExpiryMinutes: number = 30) {
-  const set = (key: string, data: any, expiryMinutes?: number) => {
+  const set = (key: string, data: unknown, expiryMinutes?: number) => {
     const expiry = (expiryMinutes ?? defaultExpiryMinutes) * 60 * 1000;
     const cacheKey = `${STORAGE_KEYS.CACHED_DATA_PREFIX}${key}`;
     
@@ -112,7 +112,7 @@ export function createCacheManager(defaultExpiryMinutes: number = 30) {
     setStorageItem(cacheKey, cacheData);
   };
 
-  const get = (key: string): any | null => {
+  const get = (key: string): unknown | null => {
     const cacheKey = `${STORAGE_KEYS.CACHED_DATA_PREFIX}${key}`;
     const cached = getStorageItem(cacheKey);
     
@@ -171,18 +171,18 @@ export function createCacheManager(defaultExpiryMinutes: number = 30) {
  * Validate and sanitize state data
  */
 export function validateStateData<T>(
-  data: any,
-  schema: Record<string, (value: any) => boolean>
+  data: unknown,
+  schema: Record<string, (value: unknown) => boolean>
 ): T | null {
   if (!data || typeof data !== 'object') {
     return null;
   }
 
-  const sanitized: any = {};
+  const sanitized: Record<string, unknown> = {};
   
   for (const [key, validator] of Object.entries(schema)) {
-    if (key in data && validator(data[key])) {
-      sanitized[key] = data[key];
+    if (key in data && validator((data as Record<string, unknown>)[key])) {
+      sanitized[key] = (data as Record<string, unknown>)[key];
     }
   }
 
@@ -193,15 +193,15 @@ export function validateStateData<T>(
  * Create a state validator
  */
 export function createStateValidator<T>(schema: {
-  [K in keyof T]: (value: any) => boolean;
+  [K in keyof T]: (value: unknown) => boolean;
 }) {
-  return (data: any): data is T => {
+  return (data: unknown): data is T => {
     if (!data || typeof data !== 'object') {
       return false;
     }
 
     return Object.entries(schema).every(([key, validator]) => {
-      return key in data && validator(data[key]);
+      return key in data && (validator as (value: unknown) => boolean)((data as Record<string, unknown>)[key]);
     });
   };
 }
@@ -209,7 +209,7 @@ export function createStateValidator<T>(schema: {
 /**
  * Merge state updates safely
  */
-export function mergeStateUpdates<T extends Record<string, any>>(
+export function mergeStateUpdates<T extends Record<string, unknown>>(
   currentState: T,
   updates: Partial<T>
 ): T {
@@ -222,7 +222,7 @@ export function mergeStateUpdates<T extends Record<string, any>>(
 /**
  * Create a state snapshot for debugging
  */
-export function createStateSnapshot(state: any, label?: string): void {
+export function createStateSnapshot(state: unknown, label?: string): void {
   const snapshot = {
     label: label || new Date().toISOString(),
     timestamp: Date.now(),
@@ -261,8 +261,8 @@ export function getStorageUsage(): {
   let total = 0;
   let nepaTotal = 0;
 
-  for (let key in localStorage) {
-    if (localStorage.hasOwnProperty(key)) {
+  for (const key in localStorage) {
+    if (Object.prototype.hasOwnProperty.call(localStorage, key)) {
       const value = localStorage.getItem(key);
       if (value) {
         const size = (key.length + value.length) * 2; // UTF-16 characters

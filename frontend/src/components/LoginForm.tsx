@@ -40,7 +40,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onToggleMode }) => {
       } else if (!result.success) {
         setError(result.error || 'Login failed');
       }
-    } catch (error) {
+    } catch {
       setError('An unexpected error occurred');
     } finally {
       setIsLoading(false);
@@ -57,7 +57,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onToggleMode }) => {
       if (!result.success) {
         setError(result.error || 'Wallet login failed');
       }
-    } catch (error) {
+    } catch {
       setError('Failed to connect wallet');
     } finally {
       setIsLoading(false);

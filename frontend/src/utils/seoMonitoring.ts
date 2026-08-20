@@ -7,7 +7,7 @@ interface SEOEvent {
   type: 'page_view' | 'scroll_depth' | 'dwell_time' | 'click' | 'form_submit';
   page: string;
   timestamp: number;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 interface SEOAnalytics {
@@ -174,7 +174,7 @@ class SEOMonitor {
     }
   }
 
-  private trackConversion(type: 'click' | 'form_submit', metadata: Record<string, any>): void {
+  private trackConversion(type: 'click' | 'form_submit', metadata: Record<string, unknown>): void {
     const event: SEOEvent = {
       type,
       page: this.currentPage,

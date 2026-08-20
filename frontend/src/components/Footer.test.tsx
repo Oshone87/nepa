@@ -325,7 +325,7 @@ describe('Footer', () => {
       // Mock date to test year display
       const realDate = Date;
       const mockDate = new realDate('2025-01-01');
-      global.Date = jest.fn(() => mockDate) as any;
+      global.Date = jest.fn(() => mockDate) as unknown as typeof Date;
       global.Date.now = realDate.now;
 
       renderWithRouter(<Footer />);

@@ -43,19 +43,6 @@ const ThemeToggleImproved: React.FC<ThemeToggleImprovedProps> = ({
     }
   ];
 
-  const getThemeIcon = () => {
-    switch (theme) {
-      case 'light':
-        return <Sun className="w-4 h-4" />;
-      case 'dark':
-        return <Moon className="w-4 h-4" />;
-      case 'system':
-        return <Monitor className="w-4 h-4" />;
-      default:
-        return <Sun className="w-4 h-4" />;
-    }
-  };
-
   const getThemeLabel = () => {
     switch (theme) {
       case 'light':

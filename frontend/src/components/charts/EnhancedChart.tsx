@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import {
   ResponsiveContainer,
   LineChart,
@@ -18,12 +18,12 @@ import {
   Brush,
 } from 'recharts';
 import { useTheme } from '../../contexts/ThemeContext';
-import { ariaLabels, keyboardKeys, announceToScreenReader } from '../../utils/accessibility';
+import { keyboardKeys, announceToScreenReader } from '../../utils/accessibility';
 
 export interface ChartDataPoint {
   name: string;
   value: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface ChartConfig {
@@ -52,9 +52,9 @@ export interface ChartConfig {
 
 interface EnhancedChartProps extends ChartConfig {
   onDataPointClick?: (data: ChartDataPoint, index: number) => void;
-  onChartClick?: (data: any) => void;
-  customTooltip?: (props: any) => React.ReactNode;
-  customLegend?: (props: any) => React.ReactNode;
+  onChartClick?: (data: unknown) => void;
+  customTooltip?: (props: Record<string, unknown>) => React.ReactNode;
+  customLegend?: (props: Record<string, unknown>) => React.ReactNode;
   className?: string;
 }
 
@@ -89,7 +89,7 @@ export const EnhancedChart: React.FC<EnhancedChartProps> = ({
   const { resolvedTheme } = useTheme();
   const [selectedDataPoint, setSelectedDataPoint] = useState<ChartDataPoint | null>(null);
   const [isExporting, setIsExporting] = useState(false);
-  const chartRef = useRef<any>(null);
+  const chartRef = useRef<unknown>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Default colors based on theme
@@ -145,7 +145,7 @@ export const EnhancedChart: React.FC<EnhancedChartProps> = ({
   }, [interactive, accessible, selectedDataPoint, data, valueKey, onDataPointClick]);
 
   // Handle data point click
-  const handleDataPointClick = useCallback((data: any, index: number) => {
+  const handleDataPointClick = useCallback((data: ChartDataPoint, index: number) => {
     if (!interactive) return;
     
     setSelectedDataPoint(data);
@@ -190,13 +190,13 @@ export const EnhancedChart: React.FC<EnhancedChartProps> = ({
   }, [exportable, data, dataKey, valueKey]);
 
   // Custom tooltip component
-  const DefaultTooltip = ({ active, payload, label }: any) => {
+  const DefaultTooltip = ({ active, payload, label }: { active?: boolean; payload?: Array<{ color?: string; name?: string; value: number }>; label?: string }) => {
     if (!active || !payload || !payload.length) return null;
 
     return (
       <div className="bg-popover border border-border rounded-lg shadow-lg p-3 max-w-xs">
         <p className="text-sm font-semibold text-foreground mb-2">{label}</p>
-        {payload.map((entry: any, index: number) => (
+        {payload.map((entry, index: number) => (
           <div key={index} className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <div 
@@ -215,12 +215,12 @@ export const EnhancedChart: React.FC<EnhancedChartProps> = ({
   };
 
   // Custom legend component
-  const DefaultLegend = ({ payload }: any) => {
+  const DefaultLegend = ({ payload }: { payload?: Array<{ color?: string; value: string }> }) => {
     if (!payload || !payload.length) return null;
 
     return (
       <div className="flex flex-wrap gap-4 justify-center mt-4">
-        {payload.map((entry: any, index: number) => (
+        {payload.map((entry, index: number) => (
           <div key={index} className="flex items-center gap-2">
             <div 
               className="w-3 h-3 rounded-full" 

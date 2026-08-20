@@ -60,7 +60,7 @@ export class PaginationPerformanceTester {
     
     // Measure render time
     const renderStart = performance.now();
-    const renderedData = this.paginateData(mockData, 1, pageSize);
+    this.paginateData(mockData, 1, pageSize);
     const renderEnd = performance.now();
     
     // Measure memory usage (if available)
@@ -68,14 +68,14 @@ export class PaginationPerformanceTester {
     
     // Simulate interaction (page change)
     const interactionStart = performance.now();
-    const nextPageData = this.paginateData(mockData, 2, pageSize);
+    this.paginateData(mockData, 2, pageSize);
     const interactionEnd = performance.now();
     
     const memoryEnd = this.getMemoryUsage();
     
     // Simulate scroll performance for infinite scroll
     const scrollStart = performance.now();
-    const scrollData = this.simulateInfiniteScroll(mockData, pageSize * 3);
+    this.simulateInfiniteScroll(mockData, pageSize * 3);
     const scrollEnd = performance.now();
 
     return {
@@ -86,7 +86,7 @@ export class PaginationPerformanceTester {
     };
   }
 
-  private generateMockData(count: number): any[] {
+  private generateMockData(count: number): Record<string, unknown>[] {
     const data = [];
     for (let i = 0; i < count; i++) {
       data.push({
@@ -100,19 +100,20 @@ export class PaginationPerformanceTester {
     return data;
   }
 
-  private paginateData(data: any[], page: number, pageSize: number): any[] {
+  private paginateData(data: Record<string, unknown>[], page: number, pageSize: number): Record<string, unknown>[] {
     const startIndex = (page - 1) * pageSize;
     const endIndex = startIndex + pageSize;
     return data.slice(startIndex, endIndex);
   }
 
-  private simulateInfiniteScroll(data: any[], loadedItems: number): any[] {
+  private simulateInfiniteScroll(data: Record<string, unknown>[], loadedItems: number): Record<string, unknown>[] {
     return data.slice(0, loadedItems);
   }
 
   private getMemoryUsage(): number {
     if ('memory' in performance) {
-      return (performance as any).memory.usedJSHeapSize;
+      const memory = (performance as Record<string, unknown>).memory as Record<string, number>;
+      return memory.usedJSHeapSize;
     }
     return 0;
   }
@@ -156,15 +157,13 @@ export class PaginationPerformanceTester {
     console.log(`Testing infinite scroll: ${totalItems} items, ${batchSize} batch size`);
     
     const allData = this.generateMockData(totalItems);
-    let loadedData: any[] = [];
+    let loadedData: Record<string, unknown>[] = [];
     const memoryMeasurements: number[] = [];
     
     const totalStart = performance.now();
     
     // Simulate loading batches
     for (let i = 0; i < Math.ceil(totalItems / batchSize); i++) {
-      const batchStart = performance.now();
-      
       // Load next batch
       const startIndex = i * batchSize;
       const endIndex = Math.min(startIndex + batchSize, totalItems);
@@ -172,8 +171,6 @@ export class PaginationPerformanceTester {
       
       // Simulate rendering
       loadedData = [...loadedData, ...batch];
-      
-      const batchEnd = performance.now();
       
       // Measure memory after each batch
       memoryMeasurements.push(this.getMemoryUsage());

@@ -3,12 +3,9 @@ import {
   Search, 
   Inbox, 
   FileText, 
-  Users, 
-  ShoppingCart, 
   AlertCircle,
   Plus,
   RefreshCw,
-  Settings,
   Filter
 } from 'lucide-react';
 

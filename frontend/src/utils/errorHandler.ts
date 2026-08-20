@@ -68,7 +68,7 @@ export class ErrorHandler {
     }
   };
 
-  static classifyError(error: any): NetworkError {
+  static classifyError(error: unknown): NetworkError {
     if (error instanceof TypeError && error.message.includes('fetch')) {
       return {
         name: 'NetworkError',
@@ -79,7 +79,10 @@ export class ErrorHandler {
       };
     }
 
-    if (error.name === 'AbortError' || error.message.includes('timeout')) {
+    const err = error as Record<string, unknown>;
+    const errMessage = (error instanceof Error ? error.message : String(error));
+
+    if ((err.name === 'AbortError') || errMessage.includes('timeout')) {
       return {
         name: 'TimeoutError',
         message: 'Request timed out',
@@ -89,8 +92,9 @@ export class ErrorHandler {
       };
     }
 
-    if (error.response) {
-      const statusCode = error.response.status;
+    if (err.response) {
+      const response = err.response as Record<string, unknown>;
+      const statusCode = response.status as number;
       
       if (statusCode >= 400 && statusCode < 500) {
         if (statusCode === 401 || statusCode === 403) {
@@ -115,9 +119,10 @@ export class ErrorHandler {
           };
         }
 
+        const responseData = response.data as Record<string, unknown> | undefined;
         return {
           name: 'ValidationError',
-          message: error.response.data?.message || 'Invalid request',
+          message: (responseData?.message as string) || 'Invalid request',
           type: ErrorType.VALIDATION_ERROR,
           statusCode,
           isRetryable: false,
@@ -139,7 +144,7 @@ export class ErrorHandler {
 
     return {
       name: 'UnknownError',
-      message: error.message || 'An unknown error occurred',
+      message: errMessage || 'An unknown error occurred',
       type: ErrorType.UNKNOWN_ERROR,
       isRetryable: false,
       originalError: error
@@ -197,7 +202,7 @@ export class ErrorHandler {
     return `${errorInfo.title}: ${errorInfo.message}${errorInfo.action ? ` ${errorInfo.action}` : ''}`;
   }
 
-  static logError(error: NetworkError, context?: any): void {
+  static logError(error: NetworkError, context?: unknown): void {
     console.error('Application Error:', {
       type: error.type,
       message: error.message,
@@ -211,7 +216,7 @@ export class ErrorHandler {
 
   // Utility for handling errors in React components
   static handleAsyncError(
-    promise: Promise<any>,
+    promise: Promise<unknown>,
     onError: (error: NetworkError) => void
   ): void {
     promise.catch(error => {
@@ -222,7 +227,7 @@ export class ErrorHandler {
   }
 
   // Utility for wrapping async functions with error handling
-  static wrapAsync<T extends any[], R>(
+  static wrapAsync<T extends unknown[], R>(
     fn: (...args: T) => Promise<R>,
     options: {
       onError?: (error: NetworkError) => void;
@@ -261,7 +266,7 @@ export class ErrorHandler {
 
 // Custom hook for error handling (if using React)
 export const useErrorHandler = () => {
-  const handleError = (error: any, context?: any) => {
+  const handleError = (error: unknown, context?: unknown) => {
     const networkError = ErrorHandler.classifyError(error);
     ErrorHandler.logError(networkError, context);
     return networkError;

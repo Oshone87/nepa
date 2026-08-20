@@ -1,15 +1,10 @@
 import React, { useState } from 'react';
 import { useSearch } from '../contexts/SearchContext';
 import { 
-  TrendingUp, 
   Search, 
-  Clock, 
   Filter, 
   BarChart3, 
-  PieChart, 
-  Calendar,
   Target,
-  Users,
   Activity,
   Download,
   RefreshCw

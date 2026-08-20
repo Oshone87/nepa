@@ -283,7 +283,7 @@ describe('Tooltip Accessibility Tests', () => {
 
   describe('Focus Management', () => {
     it('should not trap focus when opened', async () => {
-      const { container } = renderWithTheme(
+      renderWithTheme(
         <div>
           <Tooltip content={defaultContent} trigger="click">
             <button>First Button</button>

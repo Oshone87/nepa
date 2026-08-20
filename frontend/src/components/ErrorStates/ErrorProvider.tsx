@@ -1,6 +1,4 @@
 import React, { createContext, useContext, ReactNode, useCallback, useState } from 'react';
-import { ErrorFallback } from './ErrorFallback';
-import { ErrorToast } from './ErrorToast';
 
 export interface ErrorInfo {
   id: string;
@@ -108,7 +106,7 @@ export const ErrorProvider: React.FC<ErrorProviderProps> = ({
 
     // Call custom error reporter
     onErrorReport?.(error);
-  }, [generateErrorId, maxErrors, maxHistorySize, enableErrorReporting, onErrorReport]);
+  }, [generateErrorId, maxErrors, maxHistorySize, enableErrorReporting, onErrorReport, reportError]);
 
   // Remove error from the system
   const removeError = useCallback((id: string) => {
@@ -157,7 +155,7 @@ export const ErrorProvider: React.FC<ErrorProviderProps> = ({
 
     // Call custom error reporter
     onErrorReport?.(error);
-  }, [generateErrorId, maxHistorySize, enableErrorReporting, onErrorReport]);
+  }, [generateErrorId, maxHistorySize, enableErrorReporting, onErrorReport, reportError]);
 
   // Clear global error
   const clearGlobalError = useCallback(() => {

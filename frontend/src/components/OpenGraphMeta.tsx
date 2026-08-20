@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 
 export interface OpenGraphData {
   title: string;
@@ -60,8 +60,8 @@ const OpenGraphMeta: React.FC<OpenGraphMetaProps> = ({
   }), []);
 
   // Merge with provided data
-  const finalOpenGraph = { ...defaultOpenGraph, ...openGraph };
-  const finalTwitter = { ...defaultTwitter, ...twitter };
+  const finalOpenGraph = useMemo(() => ({ ...defaultOpenGraph, ...openGraph }), [defaultOpenGraph, openGraph]);
+  const finalTwitter = useMemo(() => ({ ...defaultTwitter, ...twitter }), [defaultTwitter, twitter]);
 
   // Generate meta tags
   const metaTags = useMemo(() => {

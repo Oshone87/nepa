@@ -55,7 +55,7 @@ class SocialAnalyticsService {
     try {
       const stored = localStorage.getItem(this.STORAGE_KEY);
       if (stored) {
-        this.events = JSON.parse(stored).map((event: any) => ({
+        this.events = JSON.parse(stored).map((event: Record<string, unknown>) => ({
           ...event,
           timestamp: new Date(event.timestamp)
         }));

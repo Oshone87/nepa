@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { format, isAfter, isBefore, isSameDay, addDays } from 'date-fns';
+import { format, isAfter, isBefore, isSameDay } from 'date-fns';
 import { Calendar } from './Calendar';
-import { ChevronDown, X, Calendar as CalendarIcon } from 'lucide-react';
+import { X, Calendar as CalendarIcon } from 'lucide-react';
 import { useTranslation } from '../i18n/useTranslation';
 
 export interface DateRange {
@@ -65,17 +65,20 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     return '';
   }, [value, dateFormat, t]);
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const isDateSelected = useCallback((date: Date): boolean => {
     if (!value?.start) return false;
     return isSameDay(date, value.start) || (value.end && isSameDay(date, value.end));
   }, [value]);
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const isDateInRange = useCallback((date: Date): boolean => {
     if (!value?.start || !value?.end) return false;
     return (isAfter(date, value.start) || isSameDay(date, value.start)) &&
            (isBefore(date, value.end) || isSameDay(date, value.end));
   }, [value]);
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const isDateHovered = useCallback((date: Date): boolean => {
     if (!hoveredDate || !value?.start) return false;
     if (selectionMode === 'end') {
@@ -108,6 +111,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     }
   }, [value, allowSameDay, onChange]);
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleDateHover = useCallback((date: Date) => {
     if (selectionMode === 'end' && value?.start && !value?.end) {
       setHoveredDate(date);

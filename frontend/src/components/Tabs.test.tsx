@@ -64,7 +64,7 @@ describe('Tabs – Rendering', () => {
     renderTabs();
     const tab2 = screen.getByRole('tab', { name: 'Tab Two' });
     const panelId = tab2.getAttribute('aria-controls')!;
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+     
     const panel2 = document.getElementById(panelId)!;
     expect(panel2).toHaveAttribute('hidden');
   });
@@ -119,7 +119,7 @@ describe('Tabs – Interaction', () => {
     await user.click(screen.getByRole('tab', { name: 'Tab Two' }));
     const tab1 = screen.getByRole('tab', { name: 'Tab One' });
     const panelId = tab1.getAttribute('aria-controls')!;
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+     
     const panel1 = document.getElementById(panelId)!;
     expect(panel1).toHaveAttribute('hidden');
   });

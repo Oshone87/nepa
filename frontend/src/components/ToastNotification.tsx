@@ -42,6 +42,7 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
         clearTimeout(timeoutRef.current);
       }
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- handleClose is a plain function; adding it would cause the effect to re-run every render
   }, [notification.duration]);
 
   const handleClose = () => {

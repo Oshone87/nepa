@@ -19,7 +19,7 @@ interface GlobalState {
   // Data cache
   cachedData: {
     [key: string]: {
-      data: any;
+      data: unknown;
       timestamp: number;
       expiry: number;
     };
@@ -55,8 +55,8 @@ interface GlobalStateContextType {
   setLastVisitedPage: (page: string) => void;
   
   // Cache management
-  setCachedData: (key: string, data: any, expiryInMinutes?: number) => void;
-  getCachedData: (key: string) => any | null;
+  setCachedData: (key: string, data: unknown, expiryInMinutes?: number) => void;
+  getCachedData: (key: string) => unknown | null;
   clearCachedData: (key?: string) => void;
   
   // Session management
@@ -111,6 +111,7 @@ export const GlobalStateProvider: React.FC<GlobalStateProviderProps> = ({ childr
     }, 1000); // Debounce saves to avoid excessive writes
 
     return () => clearTimeout(debounceTimer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- saveToStorage is a plain function; adding it would cause infinite loop
   }, [state]);
 
   // Clean up expired cache entries periodically
@@ -181,7 +182,7 @@ export const GlobalStateProvider: React.FC<GlobalStateProviderProps> = ({ childr
   };
 
   // Cache management
-  const setCachedData = (key: string, data: any, expiryInMinutes: number = 30) => {
+  const setCachedData = (key: string, data: unknown, expiryInMinutes: number = 30) => {
     const now = Date.now();
     const expiry = expiryInMinutes * 60 * 1000; // Convert to milliseconds
     
@@ -198,7 +199,7 @@ export const GlobalStateProvider: React.FC<GlobalStateProviderProps> = ({ childr
     }));
   };
 
-  const getCachedData = (key: string): any | null => {
+  const getCachedData = (key: string): unknown | null => {
     const cached = state.cachedData[key];
     if (!cached) return null;
     
@@ -269,7 +270,7 @@ export const GlobalStateProvider: React.FC<GlobalStateProviderProps> = ({ childr
       const savedState = localStorage.getItem('nepa-global-state');
       if (savedState) {
         const parsed = JSON.parse(savedState);
-        setState(prevState => ({
+        setState(() => ({
           ...defaultState,
           ...parsed,
           // Restore empty cache object

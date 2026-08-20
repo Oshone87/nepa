@@ -194,7 +194,7 @@ describe('DataTable Component', () => {
       {
         key: 'name',
         label: 'Name',
-        render: (value: any) => <strong>{value}</strong>,
+        render: (value: unknown) => <strong>{String(value)}</strong>,
       },
     ];
     

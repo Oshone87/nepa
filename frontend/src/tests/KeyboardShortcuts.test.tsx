@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, fireEvent } from '@testing-library/react';
 import { KeyboardShortcutProvider } from '../contexts/KeyboardShortcutContext';
 import { useShortcut } from '../contexts/KeyboardShortcutContext';
 import React from 'react';
@@ -65,7 +65,7 @@ describe('Keyboard Shortcuts', () => {
       code: 'KeyT',
       preventDefault: mockPreventDefault,
       stopPropagation: jest.fn(),
-    } as any;
+    } as unknown as KeyboardEvent;
 
     Object.defineProperty(document, 'activeElement', {
       value: document.body,

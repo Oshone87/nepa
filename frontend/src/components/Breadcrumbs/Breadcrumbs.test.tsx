@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import Breadcrumbs from './Breadcrumbs';
@@ -20,7 +20,7 @@ jest.mock('../../i18n/useTranslation', () => ({
 const mockLocation = { pathname: '/dashboard/analytics' };
 jest.mock('react-router-dom', () => ({
   useLocation: () => mockLocation,
-  Link: ({ children, to, ...props }: any) => (
+  Link: ({ children, to, ...props }: { children: React.ReactNode; to: string; [key: string]: unknown }) => (
     <a href={to} {...props}>
       {children}
     </a>

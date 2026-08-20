@@ -18,22 +18,22 @@ interface DataTableColumn {
   sortable?: boolean;
   filterable?: boolean;
   width?: string;
-  render?: (value: any, row: any) => React.ReactNode;
+  render?: (value: unknown, row: Record<string, unknown>) => React.ReactNode;
   type?: 'text' | 'number' | 'date' | 'boolean' | 'custom';
-  format?: (value: any) => string;
+  format?: (value: unknown) => string;
 }
 
 interface DataTableAction {
   key: string;
   label: string;
   icon?: React.ReactNode;
-  onClick: (row: any) => void;
-  disabled?: (row: any) => boolean;
+  onClick: (row: Record<string, unknown>) => void;
+  disabled?: (row: Record<string, unknown>) => boolean;
   variant?: 'primary' | 'secondary' | 'danger';
 }
 
 interface DataTableProps {
-  data: any[];
+  data: Record<string, unknown>[];
   columns: DataTableColumn[];
   actions?: DataTableAction[];
   loading?: boolean;
@@ -43,7 +43,7 @@ interface DataTableProps {
   pageSize?: number;
   className?: string;
   emptyMessage?: string;
-  onRowClick?: (row: any) => void;
+  onRowClick?: (row: Record<string, unknown>) => void;
   exportable?: boolean;
   onExport?: (format: 'csv' | 'json') => void;
 }
@@ -187,7 +187,7 @@ export const DataTable: React.FC<DataTableProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  const renderCell = (row: any, column: DataTableColumn) => {
+  const renderCell = (row: Record<string, unknown>, column: DataTableColumn) => {
     const value = row[column.key];
     
     if (column.render) {

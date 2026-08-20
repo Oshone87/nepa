@@ -41,17 +41,10 @@ export const PaymentIntegration: React.FC<PaymentIntegrationProps> = ({ classNam
   const [paymentData, setPaymentData] = useState<PaymentFormData | null>(null);
   const [confirmation, setConfirmation] = useState<PaymentConfirmation | null>(null);
   const [stellarAccount, setStellarAccount] = useState<StellarAccount | null>(null);
-  const [isConnecting, setIsConnecting] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState(false);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-
-  // Initialize Stellar SDK
-  useEffect(() => {
-    // Check if wallet is already connected
-    checkWalletConnection();
-  }, []);
 
   const checkWalletConnection = async () => {
     try {
@@ -68,6 +61,12 @@ export const PaymentIntegration: React.FC<PaymentIntegrationProps> = ({ classNam
     }
   };
 
+  // Check if wallet is already connected
+  useEffect(() => {
+    checkWalletConnection();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- checkWalletConnection is a plain function; adding it would re-run every render
+  }, []);
+
   const loadAccountDetails = async (publicKey: string) => {
     try {
       // For demo purposes, simulate account details
@@ -77,13 +76,12 @@ export const PaymentIntegration: React.FC<PaymentIntegrationProps> = ({ classNam
         balance: '1000.5000',
         network: 'testnet'
       });
-    } catch (err) {
+    } catch {
       throw new Error('Failed to load account details');
     }
   };
 
   const connectWallet = async () => {
-    setIsConnecting(true);
     setError(null);
 
     try {
@@ -100,8 +98,6 @@ export const PaymentIntegration: React.FC<PaymentIntegrationProps> = ({ classNam
       await loadAccountDetails(publicKey);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to connect wallet');
-    } finally {
-      setIsConnecting(false);
     }
   };
 
@@ -200,7 +196,6 @@ export const PaymentIntegration: React.FC<PaymentIntegrationProps> = ({ classNam
 
   const createStellarTransaction = async (paymentData: PaymentFormData, confirmation: PaymentConfirmation): Promise<string> => {
     // This is a simplified version - in production, you'd use the Stellar SDK properly
-    const server = 'https://horizon-testnet.stellar.org'; // Testnet
     const sourceAccount = stellarAccount!.publicKey;
     const destinationAccount = 'GDQJUQXKZ4X4VYQYQYQYQYQYQYQYQYQYQYQYQYQYQYQYQYQYQYQ'; // Demo destination
     

@@ -59,6 +59,7 @@ const OptimizedImage: React.FC<OptimizedImageProps> = ({
   // Intersection Observer for lazy loading
   useEffect(() => {
     if (loading === 'lazy' && imgRef.current) {
+      const node = imgRef.current;
       const observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -75,12 +76,10 @@ const OptimizedImage: React.FC<OptimizedImageProps> = ({
         { rootMargin: '50px' }
       );
 
-      observer.observe(imgRef.current);
+      observer.observe(node);
       
       return () => {
-        if (imgRef.current) {
-          observer.unobserve(imgRef.current);
-        }
+        observer.unobserve(node);
       };
     }
   }, [loading]);

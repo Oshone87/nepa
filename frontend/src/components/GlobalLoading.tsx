@@ -13,7 +13,6 @@ interface GlobalLoadingProps {
 
 export const GlobalLoading: React.FC<GlobalLoadingProps> = ({
   message = 'Loading...',
-  minDuration = 500,
   overlayClassName = '',
 }) => {
   const { isAnyLoading } = useLoadingContext();

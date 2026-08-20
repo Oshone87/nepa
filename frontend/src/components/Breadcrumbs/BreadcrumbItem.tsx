@@ -1,6 +1,5 @@
 import React from 'react';
 import { ChevronRight, Home } from 'lucide-react';
-import { useTranslation } from '../../i18n/useTranslation';
 
 export interface BreadcrumbItem {
   id: string;
@@ -24,12 +23,10 @@ interface BreadcrumbItemProps {
 const BreadcrumbItemComponent: React.FC<BreadcrumbItemProps> = ({
   item,
   isLast = false,
-  maxItems = 5,
   showHomeIcon = true,
   separator,
   onClick
 }) => {
-  const { t } = useTranslation();
 
   const handleClick = () => {
     if (onClick && !isLast) {

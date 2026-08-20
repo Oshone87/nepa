@@ -298,7 +298,7 @@ export const cleanupMobileTest = () => {
   Object.defineProperty(window, 'innerWidth', { value: 1024 });
   Object.defineProperty(window, 'innerHeight', { value: 768 });
   Object.defineProperty(navigator, 'userAgent', { value: '' });
-  delete (window as any).ontouchstart;
-  delete (navigator as any).connection;
-  delete (navigator as any).maxTouchPoints;
+  delete (window as Record<string, unknown>).ontouchstart;
+  delete (navigator as Record<string, unknown>).connection;
+  delete (navigator as Record<string, unknown>).maxTouchPoints;
 };

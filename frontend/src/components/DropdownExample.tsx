@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { User, Settings, LogOut, Mail, Bell, Shield, CreditCard } from 'lucide-react';
+import { User, Settings, LogOut, Bell, Shield, CreditCard } from 'lucide-react';
 import Dropdown, { DropdownItem } from './Dropdown';
 import ResponsiveDropdown from './ResponsiveDropdown';
 

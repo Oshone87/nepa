@@ -64,7 +64,7 @@ const SocialShareExample: React.FC = () => {
     },
   ];
 
-  const handleAnalytics = (analytics: any) => {
+  const handleAnalytics = (analytics: unknown) => {
     console.log('Social sharing analytics:', analytics);
   };
 

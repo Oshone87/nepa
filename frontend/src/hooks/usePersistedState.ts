@@ -94,7 +94,7 @@ export function usePersistedNumber(
 /**
  * A hook for managing object values in localStorage
  */
-export function usePersistedObject<T extends Record<string, any>>(
+export function usePersistedObject<T extends Record<string, unknown>>(
   key: string,
   initialValue: T
 ): [T, (value: T | ((prev: T) => T)) => void, () => void] {
@@ -129,7 +129,7 @@ export function useSyncedPersistedState<T>(
 
     window.addEventListener('storage', handleStorageChange);
     return () => window.removeEventListener('storage', handleStorageChange);
-  }, [key, initialValue, deserializer]);
+  }, [key, initialValue, deserializer, setValue]);
 
   return [value, setValue, removeValue];
 }

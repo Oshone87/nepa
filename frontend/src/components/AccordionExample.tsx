@@ -5,7 +5,7 @@ import {
   AccordionContent,
   AccordionItemWrapper,
 } from './Accordion';
-import { HelpCircle, Settings, User, CreditCard, Bell, Shield } from 'lucide-react';
+import { HelpCircle, User, CreditCard, Shield } from 'lucide-react';
 
 /**
  * AccordionExample - Demonstrates various accordion configurations and use cases

@@ -30,10 +30,7 @@ export default defineConfig({
         },
         
         // Optimize chunk names
-        chunkFileNames: (chunkInfo) => {
-          const facadeModuleId = chunkInfo.facadeModuleId
-            ? chunkInfo.facadeModuleId.split('/').pop()?.replace(/\.[^.]*$/, '')
-            : 'chunk';
+        chunkFileNames: () => {
           return `js/[name]-[hash].js`;
         },
         assetFileNames: (assetInfo) => {

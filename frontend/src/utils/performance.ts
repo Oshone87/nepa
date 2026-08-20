@@ -1,1 +1,376 @@
-import { useCallback, useEffect, useRef, useState } from 'react';\n\n// Performance monitoring utilities\nexport interface PerformanceMetrics {\n  fcp: number; // First Contentful Paint\n  lcp: number; // Largest Contentful Paint\n  cls: number; // Cumulative Layout Shift\n  tti: number; // Time to Interactive\n  bundleSize: number;\n  memoryUsage: number;\n}\n\nexport interface PerformanceEntry {\n  name: string;\n  value: number;\n  timestamp: number;\n}\n\n// Performance monitoring class\nexport class PerformanceMonitor {\n  private metrics: PerformanceEntry[] = [];\n  private observers: PerformanceObserver[] = [];\n\n  constructor() {\n    this.initializeObservers();\n  }\n\n  private initializeObservers() {\n    // Observe Core Web Vitals\n    if ('PerformanceObserver' in window) {\n      // First Contentful Paint\n      const fcpObserver = new PerformanceObserver((list) => {\n        for (const entry of list.getEntries()) {\n          if (entry.name === 'first-contentful-paint') {\n            this.recordMetric('FCP', entry.startTime);\n          }\n        }\n      });\n      fcpObserver.observe({ entryTypes: ['paint'] });\n      this.observers.push(fcpObserver);\n\n      // Largest Contentful Paint\n      const lcpObserver = new PerformanceObserver((list) => {\n        const entries = list.getEntries();\n        const lastEntry = entries[entries.length - 1];\n        if (lastEntry) {\n          this.recordMetric('LCP', lastEntry.startTime);\n        }\n      });\n      lcpObserver.observe({ entryTypes: ['largest-contentful-paint'] });\n      this.observers.push(lcpObserver);\n\n      // Cumulative Layout Shift\n      const clsObserver = new PerformanceObserver((list) => {\n        let clsValue = 0;\n        for (const entry of list.getEntries()) {\n          if (!(entry as any).hadRecentInput) {\n            clsValue += (entry as any).value;\n          }\n        }\n        this.recordMetric('CLS', clsValue);\n      });\n      clsObserver.observe({ entryTypes: ['layout-shift'] });\n      this.observers.push(clsObserver);\n\n      // Time to Interactive (approximation)\n      const ttiObserver = new PerformanceObserver((list) => {\n        for (const entry of list.getEntries()) {\n          if (entry.entryType === 'longtask') {\n            this.recordMetric('TTI', entry.startTime + entry.duration);\n          }\n        }\n      });\n      ttiObserver.observe({ entryTypes: ['longtask'] });\n      this.observers.push(ttiObserver);\n    }\n  }\n\n  private recordMetric(name: string, value: number) {\n    this.metrics.push({\n      name,\n      value,\n      timestamp: Date.now(),\n    });\n\n    // Store in localStorage for persistence\n    try {\n      const existing = JSON.parse(localStorage.getItem('performance-metrics') || '[]');\n      existing.push({ name, value, timestamp: Date.now() });\n      localStorage.setItem('performance-metrics', JSON.stringify(existing));\n    } catch (error) {\n      console.warn('Failed to store performance metrics:', error);\n    }\n  }\n\n  getMetrics(): PerformanceMetrics {\n    const latest = this.metrics.reduce((acc, metric) => {\n      acc[metric.name.toLowerCase() as keyof PerformanceMetrics] = metric.value;\n      return acc;\n    }, {} as PerformanceMetrics);\n\n    return {\n      fcp: latest.fcp || 0,\n      lcp: latest.lcp || 0,\n      cls: latest.cls || 0,\n      tti: latest.tti || 0,\n      bundleSize: this.getBundleSize(),\n      memoryUsage: this.getMemoryUsage(),\n    };\n  }\n\n  private getBundleSize(): number {\n    // Approximate bundle size based on loaded resources\n    const resources = performance.getEntriesByType('resource');\n    return resources.reduce((size, resource) => size + (resource.transferSize || 0), 0);\n  }\n\n  private getMemoryUsage(): number {\n    if ('memory' in performance) {\n      return (performance as any).memory.usedJSHeapSize;\n    }\n    return 0;\n  }\n\n  cleanup() {\n    this.observers.forEach(observer => observer.disconnect());\n    this.observers = [];\n  }\n}\n\n// Debounce utility for performance optimization\nexport function useDebounce<T extends (...args: any[]) => any>(\n  callback: T,\n  delay: number\n): T {\n  const timeoutRef = useRef<NodeJS.Timeout>();\n\n  return useCallback((...args: Parameters<T>) => {\n    if (timeoutRef.current) {\n      clearTimeout(timeoutRef.current);\n    }\n    timeoutRef.current = setTimeout(() => callback(...args), delay);\n  }, [callback, delay]);\n}\n\n// Throttle utility for performance optimization\nexport function useThrottle<T extends (...args: any[]) => any>(\n  callback: T,\n  delay: number\n): T {\n  const lastCall = useRef<number>(0);\n\n  return useCallback((...args: Parameters<T>) => {\n    const now = Date.now();\n    if (now - lastCall.current >= delay) {\n      lastCall.current = now;\n      callback(...args);\n    }\n  }, [callback, delay]);\n}\n\n// Lazy loading utility\nexport function useLazyLoad<T>(\n  loader: () => Promise<T>,\n  dependencies: any[] = []\n) {\n  const [data, setData] = useState<T | null>(null);\n  const [loading, setLoading] = useState(false);\n  const [error, setError] = useState<Error | null>(null);\n\n  useEffect(() => {\n    let cancelled = false;\n\n    const loadData = async () => {\n      setLoading(true);\n      setError(null);\n      try {\n        const result = await loader();\n        if (!cancelled) {\n          setData(result);\n        }\n      } catch (err) {\n        if (!cancelled) {\n          setError(err as Error);\n        }\n      } finally {\n        if (!cancelled) {\n          setLoading(false);\n        }\n      }\n    };\n\n    loadData();\n\n    return () => {\n      cancelled = true;\n    };\n  }, dependencies);\n\n  return { data, loading, error };\n}\n\n// Virtual scrolling utility for large lists\nexport function useVirtualScroll(\n  items: any[],\n  itemHeight: number,\n  containerHeight: number\n) {\n  const [scrollTop, setScrollTop] = useState(0);\n\n  const visibleItems = useMemo(() => {\n    const startIndex = Math.floor(scrollTop / itemHeight);\n    const endIndex = Math.min(\n      startIndex + Math.ceil(containerHeight / itemHeight) + 1,\n      items.length\n    );\n    \n    return items.slice(startIndex, endIndex).map((item, index) => ({\n      item,\n      index: startIndex + index,\n    }));\n  }, [items, scrollTop, itemHeight, containerHeight]);\n\n  const totalHeight = items.length * itemHeight;\n\n  return {\n    visibleItems,\n    totalHeight,\n    onScroll: useCallback((e: React.UIEvent<HTMLDivElement>) => {\n      setScrollTop(e.currentTarget.scrollTop);\n    }, []),\n  };\n}\n\n// Image optimization utility\nexport function optimizeImage(src: string, options: {\n  width?: number;\n  height?: number;\n  quality?: number;\n  format?: 'webp' | 'avif' | 'jpeg' | 'png';\n} = {}): string {\n  const { width, height, quality = 80, format = 'webp' } = options;\n  \n  // This is a simplified version - in production, you'd use an image CDN\n  const params = new URLSearchParams();\n  if (width) params.append('w', width.toString());\n  if (height) params.append('h', height.toString());\n  params.append('q', quality.toString());\n  params.append('f', format);\n  \n  const separator = src.includes('?') ? '&' : '?';\n  return `${src}${separator}${params.toString()}`;\n}\n\n// Bundle analysis utility\nexport function analyzeBundle() {\n  if ('performance' in window && 'memory' in performance) {\n    const memory = (performance as any).memory;\n    return {\n      usedJSHeapSize: memory.usedJSHeapSize,\n      totalJSHeapSize: memory.totalJSHeapSize,\n      jsHeapSizeLimit: memory.jsHeapSizeLimit,\n    };\n  }\n  return null;\n}\n\n// Cache utilities\nexport class CacheManager {\n  private cache = new Map<string, { data: any; timestamp: number; ttl: number }>();\n\n  set(key: string, data: any, ttl: number = 300000) { // 5 minutes default TTL\n    this.cache.set(key, {\n      data,\n      timestamp: Date.now(),\n      ttl,\n    });\n  }\n\n  get(key: string): any | null {\n    const item = this.cache.get(key);\n    if (!item) return null;\n\n    if (Date.now() - item.timestamp > item.ttl) {\n      this.cache.delete(key);\n      return null;\n    }\n\n    return item.data;\n  }\n\n  clear() {\n    this.cache.clear();\n  }\n\n  // Cleanup expired entries\n  cleanup() {\n    const now = Date.now();\n    for (const [key, item] of this.cache.entries()) {\n      if (now - item.timestamp > item.ttl) {\n        this.cache.delete(key);\n      }\n    }\n  }\n}\n\n// Service Worker registration\nexport function registerServiceWorker() {\n  if ('serviceWorker' in navigator) {\n    navigator.serviceWorker.register('/sw.js')\n      .then((registration) => {\n        console.log('SW registered:', registration);\n      })\n      .catch((error) => {\n        console.log('SW registration failed:', error);\n      });\n  }\n}\n\n// Preload critical resources\nexport function preloadResources(resources: string[]) {\n  resources.forEach(resource => {\n    const link = document.createElement('link');\n    link.rel = 'preload';\n    link.href = resource;\n    \n    // Determine type based on extension\n    if (resource.endsWith('.css')) {\n      link.as = 'style';\n    } else if (resource.endsWith('.js')) {\n      link.as = 'script';\n    } else if (resource.match(/\\.(jpg|jpeg|png|webp|avif)$/)) {\n      link.as = 'image';\n    }\n    \n    document.head.appendChild(link);\n  });\n}\n\n// Critical CSS inlining\nexport function inlineCriticalCSS(css: string) {\n  const style = document.createElement('style');\n  style.textContent = css;\n  document.head.appendChild(style);\n}\n\n// Resource hints\nexport function addResourceHints() {\n  // DNS prefetch\n  const dnsPrefetch = [\n    '//fonts.googleapis.com',\n    '//api.github.com',\n    '//cdn.jsdelivr.net',\n  ];\n\n  dnsPrefetch.forEach(domain => {\n    const link = document.createElement('link');\n    link.rel = 'dns-prefetch';\n    link.href = `https:${domain}`;\n    document.head.appendChild(link);\n  });\n\n  // Preconnect to critical domains\n  const preconnect = [\n    'https://fonts.googleapis.com',\n    'https://fonts.gstatic.com',\n  ];\n\n  preconnect.forEach(url => {\n    const link = document.createElement('link');\n    link.rel = 'preconnect';\n    link.href = url;\n    document.head.appendChild(link);\n  });\n}
+import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+
+// Performance monitoring utilities
+export interface PerformanceMetrics {
+  fcp: number; // First Contentful Paint
+  lcp: number; // Largest Contentful Paint
+  cls: number; // Cumulative Layout Shift
+  tti: number; // Time to Interactive
+  bundleSize: number;
+  memoryUsage: number;
+}
+
+export interface PerformanceEntry {
+  name: string;
+  value: number;
+  timestamp: number;
+}
+
+// Performance monitoring class
+export class PerformanceMonitor {
+  private metrics: PerformanceEntry[] = [];
+  private observers: PerformanceObserver[] = [];
+
+  constructor() {
+    this.initializeObservers();
+  }
+
+  private initializeObservers() {
+    // Observe Core Web Vitals
+    if ('PerformanceObserver' in window) {
+      // First Contentful Paint
+      const fcpObserver = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (entry.name === 'first-contentful-paint') {
+            this.recordMetric('FCP', entry.startTime);
+          }
+        }
+      });
+      fcpObserver.observe({ entryTypes: ['paint'] });
+      this.observers.push(fcpObserver);
+
+      // Largest Contentful Paint
+      const lcpObserver = new PerformanceObserver((list) => {
+        const entries = list.getEntries();
+        const lastEntry = entries[entries.length - 1];
+        if (lastEntry) {
+          this.recordMetric('LCP', lastEntry.startTime);
+        }
+      });
+      lcpObserver.observe({ entryTypes: ['largest-contentful-paint'] });
+      this.observers.push(lcpObserver);
+
+      // Cumulative Layout Shift
+      const clsObserver = new PerformanceObserver((list) => {
+        let clsValue = 0;
+        for (const entry of list.getEntries()) {
+          if (!(entry as unknown as Record<string, boolean>).hadRecentInput) {
+            clsValue += (entry as unknown as Record<string, number>).value;
+          }
+        }
+        this.recordMetric('CLS', clsValue);
+      });
+      clsObserver.observe({ entryTypes: ['layout-shift'] });
+      this.observers.push(clsObserver);
+
+      // Time to Interactive (approximation)
+      const ttiObserver = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (entry.entryType === 'longtask') {
+            this.recordMetric('TTI', entry.startTime + entry.duration);
+          }
+        }
+      });
+      ttiObserver.observe({ entryTypes: ['longtask'] });
+      this.observers.push(ttiObserver);
+    }
+  }
+
+  private recordMetric(name: string, value: number) {
+    this.metrics.push({
+      name,
+      value,
+      timestamp: Date.now(),
+    });
+
+    // Store in localStorage for persistence
+    try {
+      const existing = JSON.parse(localStorage.getItem('performance-metrics') || '[]');
+      existing.push({ name, value, timestamp: Date.now() });
+      localStorage.setItem('performance-metrics', JSON.stringify(existing));
+    } catch (error) {
+      console.warn('Failed to store performance metrics:', error);
+    }
+  }
+
+  getMetrics(): PerformanceMetrics {
+    const latest = this.metrics.reduce((acc, metric) => {
+      acc[metric.name.toLowerCase() as keyof PerformanceMetrics] = metric.value;
+      return acc;
+    }, {} as PerformanceMetrics);
+
+    return {
+      fcp: latest.fcp || 0,
+      lcp: latest.lcp || 0,
+      cls: latest.cls || 0,
+      tti: latest.tti || 0,
+      bundleSize: this.getBundleSize(),
+      memoryUsage: this.getMemoryUsage(),
+    };
+  }
+
+  private getBundleSize(): number {
+    // Approximate bundle size based on loaded resources
+    const resources = performance.getEntriesByType('resource');
+    return resources.reduce((size, resource) => size + ((resource as PerformanceResourceTiming).transferSize || 0), 0);
+  }
+
+  private getMemoryUsage(): number {
+    if ('memory' in performance) {
+      return (performance as unknown as Record<string, Record<string, number>>).memory.usedJSHeapSize;
+    }
+    return 0;
+  }
+
+  cleanup() {
+    this.observers.forEach(observer => observer.disconnect());
+    this.observers = [];
+  }
+}
+
+// Debounce utility for performance optimization
+export function useDebounce<T extends (...args: unknown[]) => unknown>(
+  callback: T,
+  delay: number
+): T {
+  const timeoutRef = useRef<NodeJS.Timeout>();
+
+  return useCallback((...args: Parameters<T>) => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+    timeoutRef.current = setTimeout(() => callback(...args), delay);
+  }, [callback, delay]) as unknown as T;
+}
+
+// Throttle utility for performance optimization
+export function useThrottle<T extends (...args: unknown[]) => unknown>(
+  callback: T,
+  delay: number
+): T {
+  const lastCall = useRef<number>(0);
+
+  return useCallback((...args: Parameters<T>) => {
+    const now = Date.now();
+    if (now - lastCall.current >= delay) {
+      lastCall.current = now;
+      callback(...args);
+    }
+  }, [callback, delay]) as unknown as T;
+}
+
+// Lazy loading utility
+export function useLazyLoad<T>(
+  loader: () => Promise<T>,
+  dependencies: unknown[] = []
+) {
+  const [data, setData] = useState<T | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadData = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const result = await loader();
+        if (!cancelled) {
+          setData(result);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err as Error);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadData();
+
+    return () => {
+      cancelled = true;
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, dependencies);
+
+  return { data, loading, error };
+}
+
+// Virtual scrolling utility for large lists
+export function useVirtualScroll(
+  items: unknown[],
+  itemHeight: number,
+  containerHeight: number
+) {
+  const [scrollTop, setScrollTop] = useState(0);
+
+  const visibleItems = useMemo(() => {
+    const startIndex = Math.floor(scrollTop / itemHeight);
+    const endIndex = Math.min(
+      startIndex + Math.ceil(containerHeight / itemHeight) + 1,
+      items.length
+    );
+    
+    return items.slice(startIndex, endIndex).map((item, index) => ({
+      item,
+      index: startIndex + index,
+    }));
+  }, [items, scrollTop, itemHeight, containerHeight]);
+
+  const totalHeight = items.length * itemHeight;
+
+  return {
+    visibleItems,
+    totalHeight,
+    onScroll: useCallback((e: React.UIEvent<HTMLDivElement>) => {
+      setScrollTop(e.currentTarget.scrollTop);
+    }, []),
+  };
+}
+
+// Image optimization utility
+export function optimizeImage(src: string, options: {
+  width?: number;
+  height?: number;
+  quality?: number;
+  format?: 'webp' | 'avif' | 'jpeg' | 'png';
+} = {}): string {
+  const { width, height, quality = 80, format = 'webp' } = options;
+  
+  // This is a simplified version - in production, you'd use an image CDN
+  const params = new URLSearchParams();
+  if (width) params.append('w', width.toString());
+  if (height) params.append('h', height.toString());
+  params.append('q', quality.toString());
+  params.append('f', format);
+  
+  const separator = src.includes('?') ? '&' : '?';
+  return `${src}${separator}${params.toString()}`;
+}
+
+// Bundle analysis utility
+export function analyzeBundle() {
+  if ('performance' in window && 'memory' in performance) {
+    const memory = (performance as unknown as Record<string, Record<string, number>>).memory;
+    return {
+      usedJSHeapSize: memory.usedJSHeapSize,
+      totalJSHeapSize: memory.totalJSHeapSize,
+      jsHeapSizeLimit: memory.jsHeapSizeLimit,
+    };
+  }
+  return null;
+}
+
+// Cache utilities
+export class CacheManager {
+  private cache = new Map<string, { data: unknown; timestamp: number; ttl: number }>();
+
+  set(key: string, data: unknown, ttl: number = 300000) { // 5 minutes default TTL
+    this.cache.set(key, {
+      data,
+      timestamp: Date.now(),
+      ttl,
+    });
+  }
+
+  get(key: string): unknown | null {
+    const item = this.cache.get(key);
+    if (!item) return null;
+
+    if (Date.now() - item.timestamp > item.ttl) {
+      this.cache.delete(key);
+      return null;
+    }
+
+    return item.data;
+  }
+
+  clear() {
+    this.cache.clear();
+  }
+
+  // Cleanup expired entries
+  cleanup() {
+    const now = Date.now();
+    for (const [key, item] of this.cache.entries()) {
+      if (now - item.timestamp > item.ttl) {
+        this.cache.delete(key);
+      }
+    }
+  }
+}
+
+// Service Worker registration
+export function registerServiceWorker() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js')
+      .then((registration) => {
+        console.log('SW registered:', registration);
+      })
+      .catch((error) => {
+        console.log('SW registration failed:', error);
+      });
+  }
+}
+
+// Preload critical resources
+export function preloadResources(resources: string[]) {
+  resources.forEach(resource => {
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.href = resource;
+    
+    // Determine type based on extension
+    if (resource.endsWith('.css')) {
+      link.as = 'style';
+    } else if (resource.endsWith('.js')) {
+      link.as = 'script';
+    } else if (resource.match(/\.(jpg|jpeg|png|webp|avif)$/)) {
+      link.as = 'image';
+    }
+    
+    document.head.appendChild(link);
+  });
+}
+
+// Critical CSS inlining
+export function inlineCriticalCSS(css: string) {
+  const style = document.createElement('style');
+  style.textContent = css;
+  document.head.appendChild(style);
+}
+
+// Resource hints
+export function addResourceHints() {
+  // DNS prefetch
+  const dnsPrefetch = [
+    '//fonts.googleapis.com',
+    '//api.github.com',
+    '//cdn.jsdelivr.net',
+  ];
+
+  dnsPrefetch.forEach(domain => {
+    const link = document.createElement('link');
+    link.rel = 'dns-prefetch';
+    link.href = `https:${domain}`;
+    document.head.appendChild(link);
+  });
+
+  // Preconnect to critical domains
+  const preconnect = [
+    'https://fonts.googleapis.com',
+    'https://fonts.gstatic.com',
+  ];
+
+  preconnect.forEach(url => {
+    const link = document.createElement('link');
+    link.rel = 'preconnect';
+    link.href = url;
+    document.head.appendChild(link);
+  });
+}

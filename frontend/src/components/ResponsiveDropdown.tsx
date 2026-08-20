@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ChevronDown, ChevronUp, Check, X } from 'lucide-react';
-import { calculateDropdownPosition, getViewportInfo, getPositionClasses } from '../utils/dropdownPositioning';
+import { calculateDropdownPosition, getViewportInfo } from '../utils/dropdownPositioning';
 import { DropdownItem } from './Dropdown';
 
 export interface ResponsiveDropdownProps {
@@ -93,6 +93,7 @@ const ResponsiveDropdown: React.FC<ResponsiveDropdownProps> = ({
 
       setMenuPosition({ top: position.top, left: position.left });
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- 'position' prop is shadowed by local variable but should be kept for correctness
   }, [isMobile, position, maxHeight, filteredItems?.length]);
 
   // Filter items based on search term
@@ -193,6 +194,7 @@ const ResponsiveDropdown: React.FC<ResponsiveDropdownProps> = ({
         setIsOpen(false);
         break;
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- handleSelect is a plain function defined below; adding it would cause unnecessary re-renders
   }, [disabled, isOpen, highlightedIndex, filteredItems]);
 
   const handleSelect = (item: DropdownItem) => {
