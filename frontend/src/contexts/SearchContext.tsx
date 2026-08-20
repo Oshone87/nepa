@@ -4,7 +4,7 @@ export interface SearchSuggestion {
   id: string;
   text: string;
   type: 'meter' | 'payment' | 'user' | 'history' | 'transaction' | 'bill';
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   highlight?: string;
 }
 
@@ -21,7 +21,7 @@ export interface SearchFilter {
 export interface SearchHistoryItem {
   id: string;
   query: string;
-  filters: Record<string, any>;
+  filters: Record<string, unknown>;
   timestamp: Date;
   resultCount?: number;
   duration?: number;
@@ -43,7 +43,7 @@ export interface SearchResult {
   type: 'meter' | 'payment' | 'user' | 'transaction' | 'bill';
   title: string;
   description: string;
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
   relevanceScore?: number;
   highlightedFields?: Record<string, string>;
 }
@@ -53,7 +53,7 @@ interface SearchContextType {
   query: string;
   results: SearchResult[];
   suggestions: SearchSuggestion[];
-  filters: Record<string, any>;
+  filters: Record<string, unknown>;
   history: SearchHistoryItem[];
   analytics: SearchAnalytics;
   isLoading: boolean;
@@ -61,15 +61,15 @@ interface SearchContextType {
   
   // Actions
   setQuery: (query: string) => void;
-  performSearch: (query?: string, filters?: Record<string, any>) => Promise<SearchResult[]>;
+  performSearch: (query?: string, filters?: Record<string, unknown>) => Promise<SearchResult[]>;
   clearSearch: () => void;
-  updateFilter: (filterId: string, value: any) => void;
+  updateFilter: (filterId: string, value: unknown) => void;
   removeFilter: (filterId: string) => void;
   clearFilters: () => void;
-  addToHistory: (query: string, filters: Record<string, any>, resultCount: number, duration: number) => void;
+  addToHistory: (query: string, filters: Record<string, unknown>, resultCount: number, duration: number) => void;
   clearHistory: () => void;
   getSuggestions: (query: string) => Promise<SearchSuggestion[]>;
-  trackSearchAnalytics: (query: string, resultCount: number, duration: number, filters: Record<string, any>) => void;
+  trackSearchAnalytics: (query: string, resultCount: number, duration: number, filters: Record<string, unknown>) => void;
   getAnalytics: () => SearchAnalytics;
 }
 
@@ -82,8 +82,8 @@ interface SearchProviderProps {
 export const SearchProvider: React.FC<SearchProviderProps> = ({ children }) => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
-  const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
-  const [filters, setFilters] = useState<Record<string, any>>({});
+  const [suggestions] = useState<SearchSuggestion[]>([]);
+  const [filters, setFilters] = useState<Record<string, unknown>>({});
   const [history, setHistory] = useState<SearchHistoryItem[]>([]);
   const [analytics, setAnalytics] = useState<SearchAnalytics>({
     totalSearches: 0,
@@ -106,7 +106,7 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({ children }) => {
     if (savedHistory) {
       try {
         const parsedHistory = JSON.parse(savedHistory);
-        setHistory(parsedHistory.map((item: any) => ({
+        setHistory(parsedHistory.map((item: Record<string, unknown>) => ({
           ...item,
           timestamp: new Date(item.timestamp)
         })));
@@ -137,7 +137,7 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({ children }) => {
   }, [analytics]);
 
   // Mock search function - in real app, this would call an API
-  const performSearch = async (searchQuery?: string, searchFilters?: Record<string, any>): Promise<SearchResult[]> => {
+  const performSearch = async (searchQuery?: string, searchFilters?: Record<string, unknown>): Promise<SearchResult[]> => {
     const actualQuery = searchQuery || query;
     const actualFilters = searchFilters || filters;
     
@@ -322,7 +322,7 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({ children }) => {
   };
 
   // Track search analytics
-  const trackSearchAnalytics = (searchQuery: string, resultCount: number, duration: number, searchFilters: Record<string, any>) => {
+  const trackSearchAnalytics = (searchQuery: string, resultCount: number, duration: number, searchFilters: Record<string, unknown>) => {
     setAnalytics(prev => {
       const newAnalytics = { ...prev };
       
@@ -382,7 +382,7 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({ children }) => {
   };
 
   // Add to search history
-  const addToHistory = (searchQuery: string, searchFilters: Record<string, any>, resultCount: number, duration: number) => {
+  const addToHistory = (searchQuery: string, searchFilters: Record<string, unknown>, resultCount: number, duration: number) => {
     const historyItem: SearchHistoryItem = {
       id: Date.now().toString(),
       query: searchQuery,
@@ -407,7 +407,7 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({ children }) => {
   };
 
   // Update filter
-  const updateFilter = (filterId: string, value: any) => {
+  const updateFilter = (filterId: string, value: unknown) => {
     setFilters(prev => ({
       ...prev,
       [filterId]: value,

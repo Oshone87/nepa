@@ -9,11 +9,11 @@ export interface FilterOption {
   min?: number;
   max?: number;
   placeholder?: string;
-  defaultValue?: any;
+  defaultValue?: unknown;
 }
 
 export interface FilterValue {
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface FilterState {
@@ -49,7 +49,7 @@ interface FilterContextType {
   
   // Actions
   setAvailableFilters: (filters: FilterOption[]) => void;
-  updateFilter: (filterId: string, value: any) => void;
+  updateFilter: (filterId: string, value: unknown) => void;
   removeFilter: (filterId: string) => void;
   clearFilters: () => void;
   resetFilters: () => void;
@@ -119,10 +119,11 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
     if (enablePersistence && filterState.isDirty) {
       saveToLocalStorage();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- saveToLocalStorage is a plain function; adding it would cause infinite loop
   }, [filterState, enablePersistence]);
 
   // Update filter value
-  const updateFilter = (filterId: string, value: any) => {
+  const updateFilter = (filterId: string, value: unknown) => {
     setFilterState(prev => {
       const newValues = { ...prev.values, [filterId]: value };
       const activeFilters = Object.keys(newValues).filter(key => 

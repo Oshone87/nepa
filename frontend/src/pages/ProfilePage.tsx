@@ -17,7 +17,7 @@ interface UserProfile {
   sidebarCollapsed: boolean;
   notificationsEnabled: boolean;
   autoSave: boolean;
-  preferences?: Record<string, any>;
+  preferences?: Record<string, unknown>;
   createdAt: string;
   updatedAt: string;
 }
@@ -103,7 +103,7 @@ export const ProfilePage: React.FC = () => {
       
       // Update theme if changed
       if (updatedProfile.theme && updatedProfile.theme !== theme) {
-        setTheme(updatedProfile.theme as any);
+        setTheme(updatedProfile.theme as string);
       }
     }
   };

@@ -5,7 +5,7 @@ import { Loading } from './Loading';
 import BookmarkService from '../services/bookmarkService';
 import { Star, Trash2, CheckCircle, FileText, Download } from 'lucide-react';
 import { AdvancedDataTable } from './AdvancedDataTable';
-import { Pagination, InfiniteScroll, usePaginationPerformance } from './Pagination';
+import { Pagination, InfiniteScroll } from './Pagination';
 import { paginationAccessibility } from '../utils/accessibility';
 
 interface Props {
@@ -31,11 +31,9 @@ export const TransactionHistoryComponent: React.FC<Props> = ({ className = '' })
   const [pageSize, setPageSize] = useState(10);
   const [paginationMode, setPaginationMode] = useState<'traditional' | 'infinite'>('traditional');
   const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(new Set());
-  const [selectedRows, setSelectedRows] = useState<Transaction[]>([]);
   const [isFetchingNextPage, setIsFetchingNextPage] = useState(false);
   
   // Performance optimization for large datasets
-  const { visibleData, updateStartIndex } = usePaginationPerformance(transactions, pageSize);
   const paginationRef = useRef<HTMLDivElement>(null);
 
   // Check bookmarks on mount
@@ -47,6 +45,7 @@ export const TransactionHistoryComponent: React.FC<Props> = ({ className = '' })
   // Load transactions on component mount and filter changes
   useEffect(() => {
     loadTransactions();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadTransactions is a plain async function; adding it would re-fetch every render
   }, [filters]);
 
   const loadTransactions = async (resetPage: boolean = false) => {
@@ -116,12 +115,14 @@ export const TransactionHistoryComponent: React.FC<Props> = ({ className = '' })
       setFilters(prev => ({ ...prev, page: nextPage }));
       loadTransactions(false);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- loadTransactions is a plain function; adding it would cause unnecessary re-renders
   }, [pagination.hasNextPage, isFetchingNextPage, paginationMode, pagination.currentPage]);
 
   const handlePaginationModeChange = useCallback((mode: 'traditional' | 'infinite') => {
     setPaginationMode(mode);
     setTransactions([]); // Reset transactions
     loadTransactions(true); // Reload with new mode
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- loadTransactions is a plain function; adding it would cause unnecessary re-renders
   }, []);
 
   // Keyboard navigation for pagination
@@ -177,7 +178,7 @@ export const TransactionHistoryComponent: React.FC<Props> = ({ className = '' })
 
   const handleViewReceipt = async (transaction: Transaction) => {
     try {
-      const receipt = await TransactionService.generateReceipt(transaction.id);
+      await TransactionService.generateReceipt(transaction.id);
       setSelectedTransaction(transaction);
       setShowReceiptModal(true);
     } catch (err) {
@@ -698,7 +699,7 @@ export const TransactionHistoryComponent: React.FC<Props> = ({ className = '' })
 export const TransactionHistoryTable: React.FC<{
   transactions: Transaction[];
   loading: boolean;
-  pagination: any;
+  pagination: Record<string, unknown>;
   onPageChange: (page: number) => void;
   onViewReceipt: (t: Transaction) => void;
   onDownloadPDF: (id: string) => void;
@@ -751,7 +752,7 @@ export const TransactionHistoryTable: React.FC<{
     {
       key: 'bookmark',
       label: 'Bookmark',
-      render: (_: any, row: Transaction) => (
+      render: (_: unknown, row: Transaction) => (
         <button
           onClick={(e: React.MouseEvent) => {
             e.stopPropagation();

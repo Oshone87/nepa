@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useTheme } from '../contexts/ThemeContext';
 import { ariaLabels, keyboardKeys, announceToScreenReader } from '../utils/accessibility';
 import { useShortcut } from '../contexts/KeyboardShortcutContext';
 
@@ -7,7 +6,7 @@ interface SearchSuggestion {
   id: string;
   text: string;
   type: 'meter' | 'payment' | 'user' | 'history';
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 interface SearchFilter {
@@ -23,13 +22,13 @@ interface SearchFilter {
 interface SearchHistoryItem {
   id: string;
   query: string;
-  filters: Record<string, any>;
+  filters: Record<string, unknown>;
   timestamp: Date;
   resultCount?: number;
 }
 
 interface AdvancedSearchProps {
-  onSearch: (query: string, filters: Record<string, any>) => void;
+  onSearch: (query: string, filters: Record<string, unknown>) => void;
   placeholder?: string;
   className?: string;
   suggestions?: SearchSuggestion[];
@@ -47,12 +46,11 @@ export const AdvancedSearch: React.FC<AdvancedSearchProps> = ({
   showHistory = true,
   maxSuggestions = 8,
 }) => {
-  const { resolvedTheme } = useTheme();
   const [query, setQuery] = useState('');
   const [filteredSuggestions, setFilteredSuggestions] = useState<SearchSuggestion[]>([]);
   const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [activeFilters, setActiveFilters] = useState<Record<string, any>>({});
+  const [activeFilters, setActiveFilters] = useState<Record<string, unknown>>({});
   const [showFilters, setShowFilters] = useState(false);
   const [searchHistory, setSearchHistory] = useState<SearchHistoryItem[]>([]);
   const [savedSearches, setSavedSearches] = useState<SearchHistoryItem[]>([]);
@@ -276,7 +274,7 @@ export const AdvancedSearch: React.FC<AdvancedSearchProps> = ({
   };
 
   // Update filter
-  const updateFilter = (filterId: string, value: any) => {
+  const updateFilter = (filterId: string, value: unknown) => {
     setActiveFilters(prev => ({
       ...prev,
       [filterId]: value,

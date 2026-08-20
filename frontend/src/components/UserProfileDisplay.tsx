@@ -14,7 +14,7 @@ interface UserProfile {
   sidebarCollapsed: boolean;
   notificationsEnabled: boolean;
   autoSave: boolean;
-  preferences?: Record<string, any>;
+  preferences?: Record<string, unknown>;
   createdAt: string;
   updatedAt: string;
 }

@@ -1,8 +1,8 @@
 // Custom Cypress commands
 
-// @ts-ignore
+// @ts-expect-error - Cypress type augmentation
 Cypress.Commands.add('login', (email: string, password: string) => {
-  // @ts-ignore
+  // @ts-expect-error - Cypress type augmentation
   cy.intercept('POST', '**/api/auth/login', {
     statusCode: 200,
     body: {
@@ -12,30 +12,30 @@ Cypress.Commands.add('login', (email: string, password: string) => {
     }
   }).as('loginRequest');
 
-  // @ts-ignore
+  // @ts-expect-error - Cypress type augmentation
   cy.get('#email').type(email);
-  // @ts-ignore
+  // @ts-expect-error - Cypress type augmentation
   cy.get('#password').type(password);
-  // @ts-ignore
+  // @ts-expect-error - Cypress type augmentation
   cy.get('button[type="submit"]').click();
 
-  // @ts-ignore
+  // @ts-expect-error - Cypress type augmentation
   cy.wait('@loginRequest');
-  // @ts-ignore
+  // @ts-expect-error - Cypress type augmentation
   cy.url().should('include', '/dashboard');
 });
 
-// @ts-ignore
+// @ts-expect-error - Cypress type augmentation
 Cypress.Commands.add('loginWithWallet', () => {
-  // @ts-ignore
-  cy.window().then((win: any) => {
-    win.stellar = {
+  // @ts-expect-error - Cypress type augmentation
+  cy.window().then((win: Window & { stellar?: unknown }) => {
+    (win as Record<string, unknown>).stellar = {
       getPublicKey: () => Promise.resolve('GD1234567890abcdef'),
       signTransaction: () => Promise.resolve('signed_transaction'),
     };
   });
 
-  // @ts-ignore
+  // @ts-expect-error - Cypress type augmentation
   cy.intercept('POST', '**/api/auth/wallet', {
     statusCode: 200,
     body: {
@@ -45,26 +45,26 @@ Cypress.Commands.add('loginWithWallet', () => {
     }
   }).as('walletRequest');
 
-  // @ts-ignore
+  // @ts-expect-error - Cypress type augmentation
   cy.get('button').contains('Connect Wallet').click();
-  // @ts-ignore
+  // @ts-expect-error - Cypress type augmentation
   cy.wait('@walletRequest');
-  // @ts-ignore
+  // @ts-expect-error - Cypress type augmentation
   cy.url().should('include', '/dashboard');
 });
 
-// @ts-ignore
-Cypress.Commands.add('mockApiResponse', (endpoint: string, response: any) => {
-  // @ts-ignore
+// @ts-expect-error - Cypress type augmentation
+Cypress.Commands.add('mockApiResponse', (endpoint: string, response: Record<string, unknown>) => {
+  // @ts-expect-error - Cypress type augmentation
   cy.intercept(endpoint, response).as(`mock-${endpoint}`);
 });
 
 // Global beforeEach to set up common mocks
-// @ts-ignore
+// @ts-expect-error - Cypress type augmentation
 beforeEach(() => {
   // Set up localStorage for authenticated state
-  // @ts-ignore
-  cy.window().then((win: any) => {
+  // @ts-expect-error - Cypress type augmentation
+  cy.window().then((win: Window) => {
     win.localStorage.setItem('authToken', 'mock_token');
     win.localStorage.setItem('user', JSON.stringify({
       id: '1',

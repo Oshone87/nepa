@@ -115,7 +115,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
       } else {
         setInputError(t('datePicker.error.invalidFormat', 'Invalid date format'));
       }
-    } catch (err) {
+    } catch {
       setInputError(t('datePicker.error.invalidFormat', 'Invalid date format'));
     }
   }, [allowTextInput, dateFormat, minDate, maxDate, onChange, t]);

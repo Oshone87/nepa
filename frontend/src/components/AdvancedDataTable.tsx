@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { Search, Filter, Download, ChevronUp, ChevronDown, MoreVertical, Eye, Edit, Trash2, ChevronLeft, ChevronRight, X, Check } from 'lucide-react';
+import { Search, Filter, Download, ChevronUp, ChevronDown, MoreVertical, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import EmptyState, { SearchEmptyState } from './EmptyState';
 
 interface TableColumn {
@@ -8,30 +8,30 @@ interface TableColumn {
   sortable?: boolean;
   filterable?: boolean;
   width?: string;
-  render?: (value: any, row: any) => React.ReactNode;
+  render?: (value: unknown, row: Record<string, unknown>) => React.ReactNode;
   type?: 'text' | 'number' | 'date' | 'boolean' | 'custom';
-  format?: (value: any) => string;
+  format?: (value: unknown) => string;
 }
 
 interface TableAction {
   key: string;
   label: string;
   icon: React.ReactNode;
-  onClick: (row: any) => void;
-  disabled?: (row: any) => boolean;
+  onClick: (row: Record<string, unknown>) => void;
+  disabled?: (row: Record<string, unknown>) => boolean;
   variant?: 'primary' | 'secondary' | 'danger';
 }
 
 interface FilterOption {
   key: string;
   label: string;
-  value: any;
+  value: unknown;
   type: 'text' | 'select' | 'date' | 'number';
-  options?: { label: string; value: any }[];
+  options?: { label: string; value: unknown }[];
 }
 
 interface AdvancedTableProps {
-  data: any[];
+  data: Record<string, unknown>[];
   columns: TableColumn[];
   actions?: TableAction[];
   loading?: boolean;
@@ -49,18 +49,18 @@ interface AdvancedTableProps {
   };
   filtering?: {
     filters: FilterOption[];
-    values: { [key: string]: any };
-    onFilterChange: (values: { [key: string]: any }) => void;
+    values: { [key: string]: unknown };
+    onFilterChange: (values: { [key: string]: unknown }) => void;
   };
   selection?: {
-    selectedRows: any[];
-    onSelectionChange: (selectedRows: any[]) => void;
+    selectedRows: Record<string, unknown>[];
+    onSelectionChange: (selectedRows: Record<string, unknown>[]) => void;
   };
   bulkActions?: {
     key: string;
     label: string;
     icon: React.ReactNode;
-    onClick: (selectedRows: any[]) => void;
+    onClick: (selectedRows: Record<string, unknown>[]) => void;
     variant?: 'primary' | 'secondary' | 'danger';
   }[];
   exportOptions?: {
@@ -90,19 +90,17 @@ export const AdvancedDataTable = ({
   className = '',
   emptyMessage = 'No data available',
   virtualScrolling = false,
-  rowHeight = 50,
-  maxHeight = 400
 }: AdvancedTableProps) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [showColumnSelector, setShowColumnSelector] = useState(false);
-  const [visibleColumns, setVisibleColumns] = useState(columns.map(col => col.key));
-  const [expandedRows, setExpandedRows] = useState<Set<string | number>>(new Set());
+  const [visibleColumns] = useState(columns.map(col => col.key));
   const [actionMenuOpen, setActionMenuOpen] = useState<string | number | null>(null);
   const tableRef = useRef<HTMLDivElement>(null);
   const actionMenuRef = useRef<HTMLDivElement>(null);
 
   // Filter and search data
+   
   const filteredData = useMemo(() => {
     let filtered = [...data];
 
@@ -174,7 +172,7 @@ export const AdvancedDataTable = ({
   }, [sorting]);
 
   // Handle row selection
-  const handleRowSelection = useCallback((row: any, checked: boolean) => {
+  const handleRowSelection = useCallback((row: Record<string, unknown>, checked: boolean) => {
     if (!selection) return;
 
     let newSelection;
@@ -194,13 +192,8 @@ export const AdvancedDataTable = ({
     selection.onSelectionChange(checked ? [...currentData] : []);
   }, [selection, currentData]);
 
-  // Handle export
-  const handleExport = useCallback((format: 'csv' | 'excel' | 'pdf') => {
-    exportOptions?.onExport(format);
-  }, [exportOptions]);
-
   // Format cell value
-  const formatValue = useCallback((value: any, column: TableColumn) => {
+  const formatValue = useCallback((value: unknown, column: TableColumn) => {
     if (column.render) {
       return column.render(value, data.find(row => row[column.key] === value));
     }

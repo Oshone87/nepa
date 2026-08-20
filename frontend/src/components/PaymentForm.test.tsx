@@ -31,7 +31,7 @@ describe('PaymentForm', () => {
   });
 
   test('shows validation errors for empty fields on submit', async () => {
-    const { validateMeterNumber, validateAmount } = require('../utils/validation');
+    const { validateMeterNumber, validateAmount } = require('../utils/validation'); // eslint-disable-line @typescript-eslint/no-require-imports
     validateMeterNumber.mockReturnValue('Meter number is required');
     validateAmount.mockReturnValue('Amount is required');
 
@@ -49,7 +49,7 @@ describe('PaymentForm', () => {
   });
 
   test('shows validation error for invalid meter ID format', async () => {
-    const { validateMeterNumber } = require('../utils/validation');
+    const { validateMeterNumber } = require('../utils/validation'); // eslint-disable-line @typescript-eslint/no-require-imports
     validateMeterNumber.mockReturnValue('Meter number must follow the format: METER-123');
 
     render(<PaymentForm onSubmit={mockOnSubmit} isLoading={false} />);
@@ -64,7 +64,7 @@ describe('PaymentForm', () => {
   });
 
   test('shows validation error for amount below minimum', async () => {
-    const { validateAmount } = require('../utils/validation');
+    const { validateAmount } = require('../utils/validation'); // eslint-disable-line @typescript-eslint/no-require-imports
     validateAmount.mockReturnValue('Minimum amount is ₦100');
 
     render(<PaymentForm onSubmit={mockOnSubmit} isLoading={false} />);
@@ -79,7 +79,7 @@ describe('PaymentForm', () => {
   });
 
   test('submits form with valid data', async () => {
-    const { validateMeterNumber, validateAmount } = require('../utils/validation');
+    const { validateMeterNumber, validateAmount } = require('../utils/validation'); // eslint-disable-line @typescript-eslint/no-require-imports
     validateMeterNumber.mockReturnValue(null);
     validateAmount.mockReturnValue(null);
 

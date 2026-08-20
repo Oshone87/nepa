@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
-import { useLocation, Link } from 'react-router-dom';
-import { MoreHorizontal, Home, ChevronRight } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { ChevronRight } from 'lucide-react';
 import BreadcrumbItem, { BreadcrumbItem as BreadcrumbItemType } from './BreadcrumbItem';
 import { useTranslation } from '../../i18n/useTranslation';
 
@@ -40,8 +40,6 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
   const {
     maxItems = 5,
     showHomeIcon = true,
-    showDropdown = true,
-    customSeparator,
     hideOnSingleItem = true,
     ariaLabel
   } = options;
@@ -103,6 +101,7 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
       return propItems;
     }
     return generateBreadcrumbsFromPath();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- generateBreadcrumbsFromPath is derived from location.pathname and finalConfig which are already in deps
   }, [location.pathname, finalConfig, propItems]);
 
   const shouldHide = hideOnSingleItem && breadcrumbs.length <= 1;
@@ -129,7 +128,7 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
     }
     
     return items;
-  }, [breadcrumbs, maxItems, shouldHide]);
+  }, [breadcrumbs, maxItems, shouldHide, t]);
 
   const handleItemClick = (item: BreadcrumbItemType) => {
     onItemClick?.(item);

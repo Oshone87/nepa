@@ -40,7 +40,7 @@ export const sanitizeUrl = (url: string): string => {
   }
 };
 
-export const validateAndSanitize = (value: any, type: 'string' | 'email' | 'phone' | 'url' | 'number'): any => {
+export const validateAndSanitize = (value: unknown, type: 'string' | 'email' | 'phone' | 'url' | 'number'): unknown => {
   switch (type) {
     case 'string':
       return typeof value === 'string' ? sanitizeInput(value) : '';
@@ -50,9 +50,10 @@ export const validateAndSanitize = (value: any, type: 'string' | 'email' | 'phon
       return typeof value === 'string' ? sanitizePhoneNumber(value) : '';
     case 'url':
       return typeof value === 'string' ? sanitizeUrl(value) : '';
-    case 'number':
+    case 'number': {
       const num = Number(value);
       return isNaN(num) ? 0 : num;
+    }
     default:
       return value;
   }
@@ -98,7 +99,7 @@ class ApiClient {
     );
   }
 
-  private sanitizeRequestData(data: any): any {
+  private sanitizeRequestData(data: unknown): unknown {
     if (typeof data === 'string') {
       return sanitizeInput(data);
     }
@@ -108,8 +109,8 @@ class ApiClient {
     }
     
     if (typeof data === 'object' && data !== null) {
-      const sanitized: any = {};
-      for (const [key, value] of Object.entries(data)) {
+      const sanitized: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
         sanitized[key] = this.sanitizeRequestData(value);
       }
       return sanitized;
@@ -122,15 +123,15 @@ class ApiClient {
     return this.client.get(url, config);
   }
 
-  async post<T>(url: string, data?: any, config?: AxiosRequestConfig): Promise<AxiosResponse<T>> {
+  async post<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<AxiosResponse<T>> {
     return this.client.post(url, data, config);
   }
 
-  async put<T>(url: string, data?: any, config?: AxiosRequestConfig): Promise<AxiosResponse<T>> {
+  async put<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<AxiosResponse<T>> {
     return this.client.put(url, data, config);
   }
 
-  async patch<T>(url: string, data?: any, config?: AxiosRequestConfig): Promise<AxiosResponse<T>> {
+  async patch<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<AxiosResponse<T>> {
     return this.client.patch(url, data, config);
   }
 
@@ -174,8 +175,8 @@ export const userApi = {
     return apiClient.get('/user/profile');
   },
 
-  updateProfile: async (profileData: any) => {
-    const sanitized: any = {};
+  updateProfile: async (profileData: Record<string, unknown>) => {
+    const sanitized: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(profileData)) {
       if (key === 'email') {
         sanitized[key] = validateAndSanitize(value as string, 'email');

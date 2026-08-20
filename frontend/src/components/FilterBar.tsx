@@ -4,7 +4,6 @@ import {
   Filter, 
   X, 
   ChevronDown, 
-  ChevronUp, 
   RotateCcw,
   Save,
   Search,
@@ -55,7 +54,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
     return availableFilters.slice(0, 3); // Show first 3 filters as quick filters
   };
 
-  const renderQuickFilter = (filter: any) => {
+  const renderQuickFilter = (filter: { id: string; label: string; type: string; placeholder?: string; options?: { value: string; label: string }[] }) => {
     const value = filterState.values[filter.id];
     const isActive = value !== '' && value !== null && value !== undefined;
 
@@ -115,7 +114,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
     );
   };
 
-  const renderCompactFilterInput = (filter: any) => {
+  const renderCompactFilterInput = (filter: { id: string; label: string; type: string; placeholder?: string; options?: { value: string; label: string }[]; min?: number; max?: number }) => {
     const value = filterState.values[filter.id] || '';
 
     switch (filter.type) {
@@ -138,7 +137,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
           >
             <option value="">All</option>
-            {filter.options?.map((option: any) => (
+            {filter.options?.map((option: { value: string; label: string }) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>

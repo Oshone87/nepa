@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { getOfflineHistory } from '../utils/pwa-utils';
 
 const OfflinePage: React.FC = () => {
-    const [offlineHistory, setOfflineHistory] = useState<any[]>([]);
+    const [offlineHistory, setOfflineHistory] = useState<Record<string, unknown>[]>([]);
     
     useEffect(() => {
         const loadHistory = async () => {

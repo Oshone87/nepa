@@ -92,7 +92,7 @@ const TabletNavigation: React.FC<TabletNavigationProps> = ({
                     {navigationItems.map((item) => (
                       <button
                         key={item.id}
-                        onClick={() => handleViewChange(item.id as any)}
+                        onClick={() => handleViewChange(item.id as 'payment' | 'yield' | 'dashboard' | 'analytics')}
                         className={`w-full text-left px-4 py-3 rounded-lg transition-colors tablet-touch-button ${
                           currentView === item.id
                             ? 'bg-blue-600 text-white'
@@ -131,7 +131,7 @@ const TabletNavigation: React.FC<TabletNavigationProps> = ({
               {navigationItems.map((item) => (
                 <button
                   key={item.id}
-                  onClick={() => handleViewChange(item.id as any)}
+                  onClick={() => handleViewChange(item.id as 'payment' | 'yield' | 'dashboard' | 'analytics')}
                   className={`px-4 py-2 rounded-lg font-medium transition-colors tablet-touch-button ${
                     currentView === item.id
                       ? 'bg-blue-600 text-white shadow-md'
@@ -171,7 +171,7 @@ const TabletNavigation: React.FC<TabletNavigationProps> = ({
           {navigationItems.map((item) => (
             <button
               key={item.id}
-              onClick={() => handleViewChange(item.id as any)}
+              onClick={() => handleViewChange(item.id as 'payment' | 'yield' | 'dashboard' | 'analytics')}
               className={`px-4 py-3 sm:px-6 sm:py-4 rounded-lg font-medium transition-colors touch-manipulation ${
                 currentView === item.id 
                   ? 'bg-blue-600 text-white shadow-lg' 

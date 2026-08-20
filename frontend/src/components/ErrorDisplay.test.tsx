@@ -28,8 +28,8 @@ describe('ErrorDisplay Component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     // Mock window.location.reload
-    delete (window as any).location;
-    (window as any).location = { reload: jest.fn() };
+    delete (window as unknown as Record<string, unknown>).location;
+    (window as unknown as Record<string, unknown>).location = { reload: jest.fn() };
   });
 
   test('does not render when error is null', () => {
@@ -215,7 +215,7 @@ describe('ErrorDisplay Component', () => {
 
   test('reloads page when refresh button is clicked', () => {
     const mockReload = jest.fn();
-    (window as any).location.reload = mockReload;
+    (window as unknown as Record<string, unknown>).location = { reload: mockReload };
     
     render(
       <ErrorDisplay

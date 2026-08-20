@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import {
   Accordion,
-  AccordionItem,
   AccordionTrigger,
   AccordionContent,
   AccordionItemWrapper,

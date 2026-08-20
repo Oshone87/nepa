@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Download, FileText, Table, FileSpreadsheet, Filter, Calendar, User, CreditCard, BarChart3, CheckCircle, XCircle, Clock, RefreshCw, Trash2, Settings } from 'lucide-react';
+import { Download, FileText, Table, FileSpreadsheet, Filter, User, CreditCard, BarChart3, CheckCircle, XCircle, Clock, RefreshCw, Trash2 } from 'lucide-react';
 import { saveAs } from 'file-saver';
 import axios from 'axios';
 import { format } from 'date-fns';
@@ -82,6 +82,7 @@ const ExportManager: React.FC = () => {
     }, 2000);
 
     return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- adding 'exports' would cause an infinite loop; loadExportTemplates is not memoized
   }, []);
 
   const loadExportTemplates = async () => {
@@ -142,6 +143,7 @@ const ExportManager: React.FC = () => {
       };
 
       const response = await axios.post('/api/export', exportData);
+      void response;
       
       // Refresh export history
       await loadExportHistory();

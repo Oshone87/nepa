@@ -203,7 +203,7 @@ describe('Accordion Accessibility', () => {
     });
 
     test('focus is visible with focus-visible styles', () => {
-      const { container } = renderAccessibleAccordion();
+      renderAccessibleAccordion();
       
       const trigger = screen.getByText('First Item');
       trigger.focus();
@@ -257,7 +257,6 @@ describe('Accordion Accessibility', () => {
       const { container } = renderAccessibleAccordion();
       
       const trigger = container.querySelector('.accordion-trigger');
-      const styles = window.getComputedStyle(trigger!);
       
       // Minimum touch target size should be 44x44px (WCAG 2.1 Level AAA)
       // We check that padding is applied which contributes to the touch target

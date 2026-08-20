@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { format, subDays, startOfMonth, endOfMonth } from 'date-fns';
-import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { format, subDays } from 'date-fns';
+import { LineChart, Line, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { useTheme } from '../contexts/ThemeContext';
 
 interface Payment {
@@ -35,7 +35,6 @@ interface UpcomingBill {
 
 const TabletOptimizedDashboard: React.FC = () => {
   const { resolvedTheme } = useTheme();
-  const [selectedPeriod, setSelectedPeriod] = useState<'week' | 'month' | 'year'>('month');
   const [paymentFilter, setPaymentFilter] = useState<'all' | 'completed' | 'pending' | 'failed'>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [screenSize, setScreenSize] = useState<'mobile' | 'tablet' | 'desktop'>('desktop');
@@ -344,7 +343,7 @@ const TabletOptimizedDashboard: React.FC = () => {
               />
               <select
                 value={paymentFilter}
-                onChange={(e) => setPaymentFilter(e.target.value as any)}
+                onChange={(e) => setPaymentFilter(e.target.value as 'all' | 'completed' | 'pending' | 'failed')}
                 className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent tablet-touch-input"
               >
                 <option value="all">All Status</option>

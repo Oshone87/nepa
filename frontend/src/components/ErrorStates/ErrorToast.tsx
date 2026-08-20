@@ -124,7 +124,6 @@ const ErrorToast: React.FC<ErrorToastProps> = ({
                 aria-label={t('errorToast.progressLabel', 'Progress: {{progress}}%', { progress })}
               />
             </div>
-            </div>
           )}
         </div>
 

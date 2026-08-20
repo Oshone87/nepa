@@ -74,7 +74,7 @@ export const optimizeAnimations = (): void => {
 };
 
 // Debounce scroll events for better performance
-export const debounceScroll = (callback: Function, delay: number = 100): void => {
+export const debounceScroll = (callback: (...args: unknown[]) => unknown, delay: number = 100): void => {
   let timeoutId: number;
   let lastScrollTime = 0;
   
@@ -119,7 +119,7 @@ export const optimizeTouchEvents = (): void => {
 export const monitorMemoryUsage = (): void => {
   if ('memory' in performance) {
     setInterval(() => {
-      const memory = (performance as any).memory;
+      const memory = (performance as Record<string, unknown>).memory as Record<string, number>;
       const usedMemory = memory.usedJSHeapSize / 1048576; // Convert to MB
       const totalMemory = memory.totalJSHeapSize / 1048576;
       
@@ -130,8 +130,8 @@ export const monitorMemoryUsage = (): void => {
         });
         
         // Trigger garbage collection if available
-        if ((window as any).gc) {
-          (window as any).gc();
+        if ((window as Record<string, unknown>).gc) {
+          ((window as Record<string, unknown>).gc as () => void)();
         }
       }
     }, 30000); // Check every 30 seconds

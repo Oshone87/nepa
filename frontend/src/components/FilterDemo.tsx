@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useFilters } from '../contexts/FilterContext';
 import { FilterPanel } from './FilterPanel';
 import { FilterBar } from './FilterBar';
@@ -7,10 +7,8 @@ import { DataTable } from './DataTable';
 import { 
   Filter, 
   BarChart3, 
-  Save, 
   RotateCcw, 
   Settings, 
-  Database,
   Eye,
   EyeOff
 } from 'lucide-react';
@@ -31,7 +29,7 @@ export const FilterDemo: React.FC = () => {
   const [filteredData, setFilteredData] = useState(sampleData);
 
   // Sample data for demonstration
-  const sampleData = [
+  const sampleData = useMemo(() => [
     { id: 1, customer: 'John Doe', meterNumber: 'METER-001', amount: 5000, status: 'SUCCESS', date: '2024-01-15', type: 'electricity', region: 'Lagos' },
     { id: 2, customer: 'Jane Smith', meterNumber: 'METER-002', amount: 3500, status: 'PENDING', date: '2024-01-14', type: 'water', region: 'Abuja' },
     { id: 3, customer: 'Bob Johnson', meterNumber: 'METER-003', amount: 7500, status: 'FAILED', date: '2024-01-13', type: 'electricity', region: 'Port Harcourt' },
@@ -40,7 +38,7 @@ export const FilterDemo: React.FC = () => {
     { id: 6, customer: 'Diana Martinez', meterNumber: 'METER-006', amount: 4500, status: 'SUCCESS', date: '2024-01-10', type: 'water', region: 'Ibadan' },
     { id: 7, customer: 'Edward Davis', meterNumber: 'METER-007', amount: 6000, status: 'PENDING', date: '2024-01-09', type: 'electricity', region: 'Enugu' },
     { id: 8, customer: 'Fiona Garcia', meterNumber: 'METER-008', amount: 3000, status: 'SUCCESS', date: '2024-01-08', type: 'gas', region: 'Benin City' }
-  ];
+  ], []);
 
   // Initialize available filters
   useEffect(() => {
@@ -179,7 +177,7 @@ export const FilterDemo: React.FC = () => {
     { key: 'customer', label: 'Customer', sortable: true, filterable: true },
     { key: 'meterNumber', label: 'Meter Number', sortable: true, filterable: true },
     { key: 'amount', label: 'Amount (₦)', sortable: true, type: 'number' as const },
-    { key: 'status', label: 'Status', sortable: true, type: 'custom' as const, render: (value: any) => {
+    { key: 'status', label: 'Status', sortable: true, type: 'custom' as const, render: (value: unknown) => {
       const colors = {
         SUCCESS: 'bg-green-100 text-green-800',
         PENDING: 'bg-yellow-100 text-yellow-800',
@@ -188,7 +186,7 @@ export const FilterDemo: React.FC = () => {
       };
       return (
         <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${colors[value as keyof typeof colors]}`}>
-          {value}
+          {String(value)}
         </span>
       );
     }},

@@ -22,8 +22,6 @@ export interface BreadcrumbProviderProps {
 export const BreadcrumbProvider: React.FC<BreadcrumbProviderProps> = ({
   children,
   initialItems = [],
-  maxItems = 5,
-  enableAutoGeneration = true
 }) => {
   const [items, setItems] = React.useState<BreadcrumbItem[]>(initialItems);
 

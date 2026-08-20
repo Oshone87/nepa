@@ -2,12 +2,12 @@ import React, { useState } from 'react';
 import { Download, FileText, Table, FileSpreadsheet, Loader2 } from 'lucide-react';
 import { saveAs } from 'file-saver';
 import axios from 'axios';
-import { format } from 'date-fns';
+import { format as dateFormat } from 'date-fns';
 
 interface ExportButtonProps {
   dataType: 'payments' | 'bills' | 'users' | 'analytics';
   format?: 'csv' | 'excel' | 'pdf';
-  filters?: Record<string, any>;
+  filters?: Record<string, unknown>;
   columns?: string[];
   className?: string;
   disabled?: boolean;
@@ -30,7 +30,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({
   onError
 }) => {
   const [isExporting, setIsExporting] = useState(false);
-  const [exportId, setExportId] = useState<string | null>(null);
+  const [, setExportId] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
 
   const getIcon = () => {
@@ -122,7 +122,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({
             setExportId(null);
             onError?.(exportProgress.error || 'Export failed');
           }
-        } catch (error) {
+        } catch {
           clearInterval(pollInterval);
           setIsExporting(false);
           setProgress(0);
@@ -131,7 +131,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({
         }
       }, 1000);
 
-    } catch (error) {
+    } catch {
       setIsExporting(false);
       setProgress(0);
       setExportId(null);
@@ -147,7 +147,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({
       
       // Get filename from content-disposition header or create one
       const contentDisposition = response.headers['content-disposition'];
-      let filename = `${dataType}_export_${format(new Date(), 'yyyy-MM-dd_HH-mm-ss')}.${format}`;
+      let filename = `${dataType}_export_${dateFormat(new Date(), 'yyyy-MM-dd_HH-mm-ss')}.${format}`;
       
       if (contentDisposition) {
         const filenameMatch = contentDisposition.match(/filename="(.+)"/);

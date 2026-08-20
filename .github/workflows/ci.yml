@@ -88,7 +88,7 @@ jobs:
       - name: Lint frontend
         run: |
           cd frontend
-          npm run lint || echo "⚠️ Frontend lint warnings (non-blocking)"
+          npm run lint
 
       - name: Type-check & build frontend
         continue-on-error: true

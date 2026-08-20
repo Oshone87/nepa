@@ -167,7 +167,6 @@ export const Tooltip: React.FC<TooltipProps> = ({
   const [isManualOpen, setIsManualOpen] = useState(false);
   const timeoutRef = useRef<NodeJS.Timeout>();
   const triggerRef = useRef<HTMLElement>(null);
-  const { theme } = useTheme();
 
   const isControlled = open !== undefined;
   const actualOpen = isControlled ? open : (trigger === 'manual' ? isManualOpen : isOpen);
@@ -223,7 +222,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
   const eventHandlers = React.useMemo(() => {
     if (disabled) return {};
 
-    const handlers: any = {
+    const handlers: Record<string, unknown> = {
       onKeyDown: handleKeyDown,
     };
 
@@ -259,7 +258,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
       if (typeof children.ref === 'function') {
         children.ref(node);
       } else if (children.ref) {
-        (children.ref as any).current = node;
+        (children.ref as React.MutableRefObject<HTMLElement | null>).current = node;
       }
     },
     'aria-describedby': actualOpen ? 'tooltip-content' : undefined,

@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { Upload, X, Pause, Play, Trash2, FileText, Image, Film, Music, AlertCircle, CheckCircle } from 'lucide-react';
+import { Upload, Pause, Play, Trash2, FileText, Image, Film, Music, AlertCircle, CheckCircle } from 'lucide-react';
 
 interface FileUploadProps {
   onUploadComplete?: (files: UploadedFile[]) => void;
@@ -45,7 +45,7 @@ export const AdvancedFileUpload: React.FC<FileUploadProps> = ({
 }) => {
   const [files, setFiles] = useState<UploadItem[]>([]);
   const [isDragOver, setIsDragOver] = useState(false);
-  const [uploadQueue, setUploadQueue] = useState<string[]>([]);
+  const [, setUploadQueue] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -147,7 +147,7 @@ export const AdvancedFileUpload: React.FC<FileUploadProps> = ({
         startUpload(newFiles.map(f => f.id));
       }
     }
-  }, [disabled, files.length, maxFiles, validateFile, generatePreview, onFileSelect, autoUpload]);
+  }, [disabled, files.length, maxFiles, validateFile, generatePreview, onFileSelect, autoUpload, startUpload]);
 
   // Handle drag events
   const handleDragOver = useCallback((e: React.DragEvent) => {
@@ -206,12 +206,13 @@ export const AdvancedFileUpload: React.FC<FileUploadProps> = ({
         ));
       }
       
-    } catch (error) {
+    } catch (_error) { // eslint-disable-line @typescript-eslint/no-unused-vars
       updateProgress(0, 'error', 'Upload failed. Please try again.');
     }
   }, [files]);
 
   // Start upload process
+   
   const startUpload = useCallback((fileIds: string[]) => {
     setUploadQueue(fileIds);
     setIsUploading(true);

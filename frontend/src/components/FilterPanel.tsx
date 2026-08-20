@@ -3,7 +3,6 @@ import { useFilters } from '../contexts/FilterContext';
 import { 
   Filter, 
   X, 
-  Plus, 
   Save, 
   RotateCcw, 
   ChevronDown, 
@@ -72,7 +71,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     }
   };
 
-  const renderFilterInput = (filter: any) => {
+  const renderFilterInput = (filter: { id: string; label: string; type: string; placeholder?: string; options?: { value: string; label: string }[]; min?: number; max?: number }) => {
     const value = filterState.values[filter.id] || '';
 
     switch (filter.type) {
@@ -95,7 +94,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="">All {filter.label}</option>
-            {filter.options?.map((option: any) => (
+            {filter.options?.map((option: { value: string; label: string }) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
@@ -106,7 +105,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       case 'multiselect':
         return (
           <div className="space-y-2">
-            {filter.options?.map((option: any) => (
+            {filter.options?.map((option: { value: string; label: string }) => (
               <label key={option.value} className="flex items-center">
                 <input
                   type="checkbox"
@@ -116,7 +115,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                     if (e.target.checked) {
                       updateFilter(filter.id, [...currentValues, option.value]);
                     } else {
-                      updateFilter(filter.id, currentValues.filter((v: any) => v !== option.value));
+                      updateFilter(filter.id, currentValues.filter((v: string) => v !== option.value));
                     }
                   }}
                   className="mr-2"

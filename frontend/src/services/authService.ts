@@ -1,4 +1,4 @@
-import { signInWithFreighter, isConnected, signTransaction } from "@stellar/freighter-api";
+import { signInWithFreighter, isConnected } from "@stellar/freighter-api";
 
 export interface User {
   id: string;
@@ -108,12 +108,12 @@ class AuthService {
         // Token expired, try to refresh
         await this.handleTokenExpired();
       }
-    } catch (error) {
-      console.error('Token status check failed:', error);
+    } catch {
+      console.error('Token status check failed:', _error);
     }
   }
 
-  private handleTokenStatus(status: any) {
+  private handleTokenStatus(status: Record<string, unknown>) {
     const { warningLevel, message, actionRequired } = status;
     
     if (warningLevel === 'critical' && !this.warningShown.critical) {
@@ -151,7 +151,7 @@ class AuthService {
         if (!refreshResult.success) {
           this.showSessionExpiredNotification();
         }
-      } catch (error) {
+      } catch {
         this.showSessionExpiredNotification();
       }
     } else {
@@ -202,7 +202,7 @@ class AuthService {
       }
 
       return { success: true, user: result.user };
-    } catch (error) {
+    } catch {
       return { success: false, error: 'Network error' };
     }
   }
@@ -238,7 +238,7 @@ class AuthService {
         token: result.token,
         refreshToken: result.refreshToken
       };
-    } catch (error) {
+    } catch {
       return { success: false, error: 'Network error' };
     }
   }
@@ -272,7 +272,7 @@ class AuthService {
         token: result.token,
         refreshToken: result.refreshToken
       };
-    } catch (error) {
+    } catch {
       return { success: false, error: 'Wallet connection failed' };
     }
   }
@@ -287,7 +287,7 @@ class AuthService {
 
       this.clearTokensFromStorage();
       return true;
-    } catch (error) {
+    } catch {
       return false;
     }
   }
@@ -320,7 +320,7 @@ class AuthService {
         token: result.token,
         refreshToken: result.refreshToken
       };
-    } catch (error) {
+    } catch {
       this.clearTokensFromStorage();
       return { success: false, error: 'Network error' };
     }
@@ -355,7 +355,7 @@ class AuthService {
 
       const result = await response.json();
       return result.user;
-    } catch (error) {
+    } catch {
       return null;
     }
   }
@@ -374,7 +374,7 @@ class AuthService {
       }
 
       return { success: true, user: result.user };
-    } catch (error) {
+    } catch {
       return { success: false, error: 'Network error' };
     }
   }
@@ -393,7 +393,7 @@ class AuthService {
       }
 
       return { success: true };
-    } catch (error) {
+    } catch {
       return { success: false, error: 'Network error' };
     }
   }
@@ -417,7 +417,7 @@ class AuthService {
         qrCode: result.qrCode,
         backupCodes: result.backupCodes
       };
-    } catch (error) {
+    } catch {
       return { success: false, error: 'Network error' };
     }
   }

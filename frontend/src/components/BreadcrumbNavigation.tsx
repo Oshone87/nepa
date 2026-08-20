@@ -32,7 +32,7 @@ const BreadcrumbNavigation: React.FC = () => {
       'settings': 'Settings'
     };
     
-    pathSegments.forEach((segment, index) => {
+    pathSegments.forEach((segment) => {
       currentPath += `/${segment}`;
       const label = pathLabels[segment] || segment.charAt(0).toUpperCase() + segment.slice(1);
       

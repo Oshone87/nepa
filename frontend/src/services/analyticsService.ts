@@ -5,7 +5,7 @@ export interface AnalyticsEvent {
   action: string;
   label?: string;
   value?: number;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   page: string;
   timestamp: string;
   sessionId: string;

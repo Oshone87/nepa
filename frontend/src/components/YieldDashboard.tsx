@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar } from 'recharts';
-import { Pagination, usePaginationPerformance } from './Pagination';
+import { Pagination } from './Pagination';
 import { paginationAccessibility } from '../utils/accessibility';
 
 interface YieldData {
@@ -43,7 +43,8 @@ const YieldDashboard: React.FC = () => {
   const [alertsPageSize] = useState(5);
   
   // Performance optimization
-  const { visibleData: visiblePositions } = usePaginationPerformance(positions, positionsPageSize);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [visiblePositions, setVisiblePositions] = useState<unknown[]>([]);
 
   const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8'];
 

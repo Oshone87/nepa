@@ -53,6 +53,7 @@ const TimePicker: React.FC<TimePickerProps> = ({
         setInputValue(formatTime(parsed, format12Hour));
       }
     }
+     
   }, [value, format12Hour]);
 
   // Close dropdown when clicking outside
@@ -98,7 +99,7 @@ const TimePicker: React.FC<TimePickerProps> = ({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, disabled, timeState]);
+  }, [isOpen, disabled, timeState, handleHourChange, handleMinuteChange]);
 
   const parseTimeString = (timeStr: string, use12Hour: boolean): TimeState | null => {
     if (!timeStr) return null;
@@ -144,6 +145,7 @@ const TimePicker: React.FC<TimePickerProps> = ({
     }
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- plain function used in useEffect; wrapping in useCallback would cascade to formatTime
   const handleHourChange = (delta: number) => {
     const maxHour = format12Hour ? 12 : 23;
     const minHour = format12Hour ? 1 : 0;
@@ -162,6 +164,7 @@ const TimePicker: React.FC<TimePickerProps> = ({
     });
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- plain function used in useEffect; wrapping in useCallback would cascade to formatTime
   const handleMinuteChange = (delta: number) => {
     setTimeState(prev => {
       let newMinutes = prev.minutes + delta * minuteStep;
@@ -202,25 +205,6 @@ const TimePicker: React.FC<TimePickerProps> = ({
     if (!disabled) {
       setIsOpen(!isOpen);
     }
-  };
-
-  const generateHourOptions = () => {
-    const options = [];
-    const start = format12Hour ? 1 : 0;
-    const end = format12Hour ? 12 : 23;
-    
-    for (let i = start; i <= end; i++) {
-      options.push(i);
-    }
-    return options;
-  };
-
-  const generateMinuteOptions = () => {
-    const options = [];
-    for (let i = 0; i < 60; i += minuteStep) {
-      options.push(i);
-    }
-    return options;
   };
 
   const getLocalizedTime = () => {

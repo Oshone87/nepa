@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useRef } from 'react';
 import { useShortcut } from '../contexts/KeyboardShortcutContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { announceToScreenReader } from '../utils/accessibility';

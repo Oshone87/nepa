@@ -1,6 +1,5 @@
 import React from 'react';
 import { NetworkStatus } from '../services/networkStatusService';
-import { ErrorHandler } from '../utils/errorHandler';
 
 interface ErrorDisplayProps {
   error: string | null;

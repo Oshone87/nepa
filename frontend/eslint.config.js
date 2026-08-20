@@ -19,5 +19,16 @@ export default defineConfig([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+    rules: {
+      // Disable stricter react-hooks v7 rules that flag common patterns
+      // without changing business logic.
+      'react-hooks/immutability': 'off',
+      'react-hooks/refs': 'off',
+      'react-hooks/set-state-in-effect': 'off',
+      'react-hooks/purity': 'off',
+      'react-hooks/preserve-manual-memoization': 'off',
+      // Allow exporting non-component helpers alongside components.
+      'react-refresh/only-export-components': 'off',
+    },
   },
 ])

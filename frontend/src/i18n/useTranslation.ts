@@ -19,8 +19,8 @@ const timezoneMap: Record<string, string> = {
   'Europe/Madrid': 'Europe/Madrid',
 };
 
-const getNestedTranslation = (dictionary: any, key: string): string => {
-  return key.split('.').reduce((obj, part) => obj?.[part], dictionary) ?? key;
+const getNestedTranslation = (dictionary: Record<string, unknown>, key: string): string => {
+  return key.split('.').reduce((obj: unknown, part) => (obj as Record<string, unknown>)?.[part], dictionary) ?? key;
 };
 
 export const useTranslation = () => {
@@ -51,5 +51,5 @@ export const useTranslation = () => {
         maximumFractionDigits: 2,
       }).format(amount);
     },
-  }), [currency, language, locale, timezone, state.currency, state.timezone]);
+  }), [currency, language, locale, timezone]);
 };

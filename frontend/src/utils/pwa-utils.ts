@@ -13,7 +13,7 @@ export const initDB = async () => {
   });
 };
 
-export const saveOfflineClassification = async (classification: any) => {
+export const saveOfflineClassification = async (classification: Record<string, unknown>) => {
   const db = await initDB();
   return db.add(STORE_NAME, {
     ...classification,

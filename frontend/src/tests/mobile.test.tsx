@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { isMobile, isTouchDevice, optimizeAnimations } from '../utils/mobilePerformance';
+import { isMobile, isTouchDevice, optimizeAnimations, performanceMetrics } from '../utils/mobilePerformance';
 import App from '../App';
 import { DataTable } from '../components/DataTable';
 import PaymentIntegration from '../components/PaymentIntegration';
@@ -265,8 +265,6 @@ describe('Mobile Performance Tests', () => {
       }
     });
 
-    const { performanceMetrics } = require('../utils/mobilePerformance');
-    
     expect(performanceMetrics.measurePageLoadTime()).toBeGreaterThanOrEqual(0);
     expect(performanceMetrics.measureFirstContentfulPaint()).toBeGreaterThanOrEqual(0);
   });

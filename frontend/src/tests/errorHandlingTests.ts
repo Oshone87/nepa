@@ -19,9 +19,9 @@ class TestRunner {
         await test.fn();
         console.log(`✅ ${test.name}`);
         this.passed++;
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.log(`❌ ${test.name}`);
-        console.log(`   Error: ${error?.message || error}`);
+        console.log(`   Error: ${(error as Error)?.message || error}`);
         this.failed++;
       }
     }
@@ -44,21 +44,21 @@ class TestRunner {
 
 // Mock fetch for testing
 const mockFetch = {
-  mockImplementation: (impl: () => any) => {
-    global.fetch = impl;
+  mockImplementation: (impl: () => unknown) => {
+    global.fetch = impl as typeof global.fetch;
   },
   mockRejectedValue: (error: Error) => {
     global.fetch = () => Promise.reject(error);
   },
-  mockResolvedValue: (value: any) => {
-    global.fetch = () => Promise.resolve(value);
+  mockResolvedValue: (value: unknown) => {
+    global.fetch = () => Promise.resolve(value as Response);
   }
 };
 
 // Mock setTimeout for testing
 const mockSetTimeout = {
-  mockImplementation: (impl: (fn: Function, delay: number) => number) => {
-    (global.setTimeout as any) = impl;
+  mockImplementation: (impl: (...args: unknown[]) => number) => {
+    (global.setTimeout as unknown as typeof impl) = impl;
   }
 };
 
@@ -171,7 +171,7 @@ test.test('should not retry non-retryable errors', async () => {
       baseDelay: 10
     });
     throw new Error('Should have thrown an error');
-  } catch (error) {
+  } catch {
     test.assertEqual(attemptCount, 1, 'Should only attempt once for non-retryable errors');
   }
 });

@@ -51,7 +51,7 @@ export const ToastContainer: React.FC<ToastContainerProps> = ({
     }
   };
 
-  const handleNotificationAction = (notification: any, actionIndex: number) => {
+  const handleNotificationAction = (notification: { actions?: { action: () => void }[] }, actionIndex: number) => {
     if (notification.actions && notification.actions[actionIndex]) {
       notification.actions[actionIndex].action();
     }

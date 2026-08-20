@@ -12,13 +12,11 @@ import {
   subMonths, 
   isToday,
   isWeekend,
-  getDay,
   setHours,
   setMinutes,
   setSeconds,
   isBefore,
   isAfter,
-  parseISO,
   addDays
 } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -61,12 +59,10 @@ const Calendar: React.FC<CalendarProps> = ({
   showWeekNumbers = false,
   highlightToday = true,
   highlightWeekends = false,
-  allowOutsideDays = false,
   initialMonth = new Date()
 }) => {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const [currentMonth, setCurrentMonth] = useState(initialMonth);
-  const [focusedDate, setFocusedDate] = useState(selected || new Date());
   const gridRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 

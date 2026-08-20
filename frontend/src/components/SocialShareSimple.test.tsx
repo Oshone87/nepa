@@ -38,7 +38,7 @@ const mockCanvas = {
       callback(blob);
     }),
   })),
-} as any;
+} as unknown as HTMLCanvasElement;
 
 HTMLCanvasElement.prototype.getContext = mockCanvas.getContext;
 

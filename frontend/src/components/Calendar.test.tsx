@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import Calendar from './Calendar';
@@ -13,7 +13,8 @@ expect.extend(toHaveNoViolations);
 jest.mock('date-fns', () => ({
   ...jest.requireActual('date-fns'),
   format: jest.fn((date, formatStr) => {
-    const mockDate = new Date('2024-01-15');
+    void date;
+    const _mockDate = new Date('2024-01-15'); // eslint-disable-line @typescript-eslint/no-unused-vars
     if (formatStr === 'MMMM yyyy') return 'January 2024';
     if (formatStr === 'd') return '15';
     if (formatStr === 'EEE') return 'Mon';
@@ -45,7 +46,7 @@ jest.mock('date-fns', () => ({
   isBefore: jest.fn((date1, date2) => date1 < date2),
   isAfter: jest.fn((date1, date2) => date1 > date2),
   parseISO: jest.fn((str) => new Date(str)),
-  parse: jest.fn((str, format, reference) => new Date(str)),
+  parse: jest.fn((str, format, reference) => { void format; void reference; return new Date(str); }),
   isValid: jest.fn(() => true),
   addDays: jest.fn((date, days) => new Date(date.getTime() + days * 24 * 60 * 60 * 1000)),
 }));
@@ -456,7 +457,7 @@ describe('Calendar Integration Tests', () => {
   });
 
   test('calendar components handle edge cases', async () => {
-    const user = userEvent.setup();
+    void 0; // userEvent setup not needed for this test
     const mockOnChange = jest.fn();
     
     // Test with disabled state

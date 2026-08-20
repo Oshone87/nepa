@@ -33,7 +33,7 @@ export const useSocialSharing = (options: UseSocialSharingOptions = {}) => {
   } = options;
 
   // Track analytics event
-  const trackShare = useCallback((analytics: ShareAnalytics, metadata?: any) => {
+  const trackShare = useCallback((analytics: ShareAnalytics, metadata?: unknown) => {
     if (trackingEnabled) {
       socialAnalyticsService.trackEvent(analytics, userId, metadata);
       setState(prev => ({
@@ -50,7 +50,6 @@ export const useSocialSharing = (options: UseSocialSharingOptions = {}) => {
 
     let title = '';
     let description = '';
-    let image = '';
 
     switch (type) {
       case 'payment_success':
@@ -89,7 +88,6 @@ export const useSocialSharing = (options: UseSocialSharingOptions = {}) => {
   // Generate Twitter Card data
   const generateTwitterCardData = useCallback((content: ShareableContent): TwitterCardData => {
     const { type, data } = content;
-    const url = `${baseUrl}/share/${content.id}`;
 
     let title = '';
     let description = '';
@@ -122,7 +120,7 @@ export const useSocialSharing = (options: UseSocialSharingOptions = {}) => {
       image: state.generatedImageUrl,
       imageAlt: title,
     };
-  }, [baseUrl, userId, state.generatedImageUrl]);
+  }, [userId, state.generatedImageUrl]);
 
   // Generate shareable image
   const generateShareImage = useCallback(async (content: ShareableContent): Promise<string | null> => {
@@ -311,7 +309,7 @@ export const useSocialSharing = (options: UseSocialSharingOptions = {}) => {
       });
 
       return true;
-    } catch (error) {
+    } catch {
       setState(prev => ({
         ...prev,
         error: 'Failed to copy link',

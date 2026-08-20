@@ -6,7 +6,7 @@ export interface ErrorHandlerOptions {
   maxRetries?: number;
   enableLogging?: boolean;
   enableReporting?: boolean;
-  onError?: (error: Error, context?: any) => void;
+  onError?: (error: Error, context?: ErrorContext) => void;
 }
 
 export interface ErrorContext {
@@ -14,7 +14,7 @@ export interface ErrorContext {
   action?: string;
   userId?: string;
   sessionId?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export const useErrorHandler = (options: ErrorHandlerOptions = {}) => {
@@ -22,11 +22,10 @@ export const useErrorHandler = (options: ErrorHandlerOptions = {}) => {
     enableRetry = true,
     maxRetries = 3,
     enableLogging = true,
-    enableReporting = true,
     onError
   } = options;
 
-  const { addError, removeError, retryError, isOnline } = useError();
+  const { addError, retryError, isOnline } = useError();
   const retryCountRef = useRef<Record<string, number>>({});
   const errorTimeoutRef = useRef<Record<string, NodeJS.Timeout>>({});
 
@@ -66,7 +65,7 @@ export const useErrorHandler = (options: ErrorHandlerOptions = {}) => {
     });
 
     return errorId;
-  }, [addError, enableLogging, onError]);
+  }, [addError, enableLogging, onError, enableRetry]);
 
   const handleAsyncError = useCallback((
     error: Error,
@@ -84,9 +83,9 @@ export const useErrorHandler = (options: ErrorHandlerOptions = {}) => {
   }, [handleError, enableRetry, retryError]);
 
   const retryOperation = useCallback((
-    operation: () => Promise<any>,
+    operation: () => Promise<unknown>,
     context?: ErrorContext
-  ): Promise<any> => {
+  ): Promise<unknown> => {
     const contextKey = context?.component || 'unknown';
     const currentRetryCount = retryCountRef.current[contextKey] || 0;
 
@@ -144,7 +143,7 @@ export const useErrorHandler = (options: ErrorHandlerOptions = {}) => {
   }, [enableRetry, maxRetries, getRetryCount, isOnline]);
 
   const wrapAsyncOperation = useCallback((
-    operation: () => Promise<any>,
+    operation: () => Promise<unknown>,
     context?: ErrorContext
   ) => {
     return retryOperation(operation, context);
@@ -167,8 +166,8 @@ export const useErrorHandler = (options: ErrorHandlerOptions = {}) => {
 
   const handleValidationError = useCallback((
     field: string,
-    value: any,
-    validation: (value: any) => string | null,
+    value: unknown,
+    validation: (value: unknown) => string | null,
     context?: ErrorContext
   ) => {
     const validationResult = validation(value);

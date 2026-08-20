@@ -148,7 +148,7 @@ describe('Loading Components Accessibility', () => {
   describe('Color Contrast', () => {
     test('should maintain sufficient contrast ratios', () => {
       // This is a simplified test - in production, use a proper contrast checking library
-      const { container } = render(<Loading label="Loading" />);
+      render(<Loading label="Loading" />);
       
       // Basic visibility check
       const element = screen.getByText('Loading');

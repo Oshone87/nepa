@@ -1,8 +1,8 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Pagination, InfiniteScroll, usePaginationPerformance } from '../Pagination';
-import { paginationAccessibility } from '../../utils/accessibility';
+import { paginationAccessibility, announceToScreenReader } from '../../utils/accessibility';
 
 // Mock IntersectionObserver for infinite scroll
 const mockIntersectionObserver = jest.fn();
@@ -206,7 +206,7 @@ describe('paginationAccessibility', () => {
   it('announces page changes', () => {
     paginationAccessibility.announcePageChange(2, 10, 20);
     
-    expect(require('../../utils/accessibility').announceToScreenReader).toHaveBeenCalledWith(
+    expect(announceToScreenReader).toHaveBeenCalledWith(
       'Page 2 of 10, showing 20 items',
       'polite'
     );
@@ -215,7 +215,7 @@ describe('paginationAccessibility', () => {
   it('announces page size changes', () => {
     paginationAccessibility.announcePageSizeChange(25);
     
-    expect(require('../../utils/accessibility').announceToScreenReader).toHaveBeenCalledWith(
+    expect(announceToScreenReader).toHaveBeenCalledWith(
       'Showing 25 items per page',
       'polite'
     );
@@ -223,13 +223,13 @@ describe('paginationAccessibility', () => {
 
   it('announces infinite scroll loading states', () => {
     paginationAccessibility.announceInfiniteScrollLoading(true, true);
-    expect(require('../../utils/accessibility').announceToScreenReader).toHaveBeenCalledWith(
+    expect(announceToScreenReader).toHaveBeenCalledWith(
       'Loading more items',
       'polite'
     );
 
     paginationAccessibility.announceInfiniteScrollLoading(false, false);
-    expect(require('../../utils/accessibility').announceToScreenReader).toHaveBeenCalledWith(
+    expect(announceToScreenReader).toHaveBeenCalledWith(
       'No more items to load',
       'polite'
     );
@@ -249,7 +249,7 @@ describe('paginationAccessibility', () => {
     const mockEvent = {
       key: 'ArrowRight',
       preventDefault: jest.fn(),
-    } as any;
+    } as unknown as React.KeyboardEvent;
 
     paginationAccessibility.handleKeyboardNavigation(
       mockEvent,

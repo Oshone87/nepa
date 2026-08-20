@@ -7,7 +7,6 @@ import {
   User, 
   FileText, 
   Clock, 
-  TrendingUp,
   Filter,
   ChevronRight,
   Star,
@@ -67,7 +66,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
     }
   };
 
-  const handleResultClick = (result: any) => {
+  const handleResultClick = (result: { id: string; [key: string]: unknown }) => {
     setSelectedResult(result.id);
     // In a real app, this would navigate to the detail page
     console.log('Navigate to:', result);

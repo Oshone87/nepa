@@ -19,7 +19,8 @@ const PrintPreview: React.FC<PrintPreviewProps> = ({
   onDownload,
   title,
   children,
-  className = ''
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  className: _className = ''
 }) => {
   const { t } = useTranslation();
   const [scale, setScale] = useState(1);

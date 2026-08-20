@@ -5,7 +5,7 @@ import { PaymentIntegration } from './PaymentIntegration';
 
 // Mock child components
 jest.mock('./PaymentForm', () => ({
-  PaymentForm: ({ onSubmit, isLoading }: any) => (
+  PaymentForm: ({ onSubmit, isLoading }: { onSubmit: (data: unknown) => void; isLoading: boolean }) => (
     <div data-testid="payment-form">
       <button
         onClick={() => onSubmit({ destination: 'METER-123', amount: '100' })}
@@ -22,7 +22,7 @@ jest.mock('./TransactionHistory', () => ({
 }));
 
 jest.mock('./WalletConnector', () => ({
-  WalletConnector: ({ onConnect, address }: any) => (
+  WalletConnector: ({ onConnect, address }: { onConnect: () => void; address: string | null }) => (
     <button onClick={onConnect} data-testid="wallet-connector">
       {address ? `Connected: ${address}` : 'Connect Wallet'}
     </button>
@@ -48,12 +48,12 @@ describe('PaymentIntegration', () => {
     mockFreighter.signTransaction.mockResolvedValue('signed-tx');
     mockFreighter.submitTransaction.mockResolvedValue({ hash: 'tx-hash-12345' });
     
-    // @ts-ignore - Mock window.freighter
+    // @ts-expect-error - Mock window.freighter
     global.window.freighter = mockFreighter;
   });
 
   afterEach(() => {
-    // @ts-ignore
+    // @ts-expect-error - Mock window.freighter for testing
     delete global.window.freighter;
   });
 
@@ -95,7 +95,7 @@ describe('PaymentIntegration', () => {
     });
 
     it('should show error when Freighter is not installed', async () => {
-      // @ts-ignore
+      // @ts-expect-error - Mock window.freighter deletion for testing
       delete global.window.freighter;
       
       render(<PaymentIntegration />);

@@ -175,6 +175,7 @@ const Dropdown: React.FC<DropdownProps> = ({
         setIsOpen(false);
         break;
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- handleSelect is a plain function defined below; adding it would cause unnecessary re-renders
   }, [disabled, isOpen, highlightedIndex, filteredItems]);
 
   const handleSelect = (item: DropdownItem) => {

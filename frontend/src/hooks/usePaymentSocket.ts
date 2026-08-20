@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 
 export const usePaymentSocket = () => {
   const paymentSocketRef = useRef<Socket | null>(null);
   const billingSocketRef = useRef<Socket | null>(null);
   const [isConnected, setIsConnected] = useState(false);
-  const [paymentStatus, setPaymentStatus] = useState<any>(null);
+  const [paymentStatus, setPaymentStatus] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
     // Connect to the payment service WebSocket
@@ -40,15 +40,15 @@ export const usePaymentSocket = () => {
       console.log('❌ Disconnected from payment service WebSocket');
     });
 
-    paymentSocketRef.current.on('payment_success', (data: any) => {
+    paymentSocketRef.current.on('payment_success', (data: unknown) => {
       setPaymentStatus({ type: 'success', data });
     });
 
-    paymentSocketRef.current.on('payment_failed', (data: any) => {
+    paymentSocketRef.current.on('payment_failed', (data: unknown) => {
       setPaymentStatus({ type: 'error', data });
     });
 
-    billingSocketRef.current.on('bill_created', (data: any) => {
+    billingSocketRef.current.on('bill_created', (data: Record<string, unknown>) => {
       // Treat bill creation as a specific type of status update
       setPaymentStatus({ type: 'bill_status', data: { ...data, message: 'New bill created: ' + data.status } });
     });

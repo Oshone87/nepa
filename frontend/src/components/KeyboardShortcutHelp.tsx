@@ -14,7 +14,7 @@ export const KeyboardShortcutHelp: React.FC<KeyboardShortcutHelpProps> = ({ clas
   }, [isOpen]);
 
   const shortcutList = Array.from(shortcuts.entries())
-    .filter(([_, shortcut]) => shortcut.enabled !== false)
+    .filter(([, shortcut]) => shortcut.enabled !== false)
     .map(([key, shortcut]) => ({
       key,
       description: shortcut.description,

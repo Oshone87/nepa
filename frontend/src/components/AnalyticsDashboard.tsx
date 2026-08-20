@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { format, subDays, startOfMonth, endOfMonth, isWithinInterval } from 'date-fns';
+import React, { useState, useEffect } from 'react';
+import { format, subDays } from 'date-fns';
 import {
   ResponsiveContainer,
   LineChart,
@@ -19,10 +19,9 @@ import {
   ComposedChart
 } from 'recharts';
 import { useTheme } from '../contexts/ThemeContext';
-import { EnhancedChart, ChartDataPoint } from './charts/EnhancedChart';
 import { useTranslation } from '../i18n/useTranslation';
-import { trackEvent, getAnalyticsSummary, AnalyticsSummary } from '../services/analyticsService';
-import EmptyState, { ErrorEmptyState, LoadingEmptyState } from './EmptyState';
+import { trackEvent, getAnalyticsSummary } from '../services/analyticsService';
+import { ErrorEmptyState, LoadingEmptyState } from './EmptyState';
 
 interface AnalyticsData {
   summary: {
@@ -81,16 +80,15 @@ interface DateRange {
 
 const AnalyticsDashboard: React.FC = () => {
   const { resolvedTheme } = useTheme();
-  const { t, formatCurrency, formatDate } = useTranslation();
+  const { t, formatCurrency } = useTranslation();
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [analyticsSummary, setAnalyticsSummary] = useState<AnalyticsSummary | null>(null);
+  const [analyticsSummary, setAnalyticsSummary] = useState<unknown>(null); // eslint-disable-line @typescript-eslint/no-unused-vars
   const [dateRange, setDateRange] = useState<DateRange>({
     startDate: subDays(new Date(), 30),
     endDate: new Date()
   });
-  const [selectedMetric, setSelectedMetric] = useState<'revenue' | 'users' | 'payments'>('revenue');
 
   // Colors based on theme
   const COLORS = resolvedTheme === 'dark' 
@@ -250,8 +248,8 @@ const AnalyticsDashboard: React.FC = () => {
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error('Export failed:', error);
+    } catch (_error) {
+      console.error('Export failed:', _error);
     }
   };
 
@@ -314,7 +312,7 @@ const AnalyticsDashboard: React.FC = () => {
             {['week', 'month', 'quarter', 'year'].map((range) => (
               <button
                 key={range}
-                onClick={() => handleDateRangeChange(range as any)}
+                onClick={() => handleDateRangeChange(range as 'week' | 'month' | 'quarter' | 'year')}
                 className="px-3 py-2 border border-border rounded-md hover:bg-accent transition-colors capitalize"
               >
                 {range}

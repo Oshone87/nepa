@@ -1,6 +1,5 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
-import { useTranslation } from '../../i18n/useTranslation';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -131,7 +130,6 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   };
 
   render() {
-    const { t } = useTranslation();
     const { 
       children, 
       fallback, 
@@ -174,10 +172,10 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
             </div>
             <div className="error-boundary-title">
               <h1 className="error-boundary-title-text">
-                {t('errorBoundary.title', 'Something went wrong')}
+                {('Something went wrong')}
               </h1>
               <p className="error-boundary-subtitle">
-                {t('errorBoundary.subtitle', 'An unexpected error occurred')}
+                {('An unexpected error occurred')}
               </p>
             </div>
           </div>
@@ -186,12 +184,12 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
           <div className="error-boundary-message">
             <div className="error-boundary-message-content">
               <p className="error-boundary-description">
-                {error?.message || t('errorBoundary.unknownError', 'Unknown error occurred')}
+                {error?.message || 'Unknown error occurred'}
               </p>
               
               {errorId && (
                 <p className="error-boundary-id">
-                  {t('errorBoundary.errorId', 'Error ID')}: {errorId}
+                  {'Error ID'}: {errorId}
                 </p>
               )}
             </div>
@@ -201,12 +199,12 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
           {showDetails && errorInfo && (
             <details className="error-boundary-details">
               <summary className="error-boundary-details-summary">
-                {t('errorBoundary.showDetails', 'Show error details')}
+                {'Show error details'}
               </summary>
               <div className="error-boundary-details-content">
                 <div className="error-boundary-section">
                   <h3 className="error-boundary-section-title">
-                    {t('errorBoundary.componentStack', 'Component Stack')}
+                    {'Component Stack'}
                   </h3>
                   <pre className="error-boundary-code">
                     {errorInfo.componentStack}
@@ -216,7 +214,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
                 {error?.stack && (
                   <div className="error-boundary-section">
                     <h3 className="error-boundary-section-title">
-                      {t('errorBoundary.errorStack', 'Error Stack')}
+                      {'Error Stack'}
                     </h3>
                     <pre className="error-boundary-code">
                       {error.stack}
@@ -233,12 +231,12 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
               <button
                 onClick={this.handleRetry}
                 className="error-boundary-button error-boundary-button--primary"
-                aria-label={t('errorBoundary.retry', 'Retry action')}
+                aria-label={'Retry action'}
               >
                 <RefreshCw size={16} className="mr-2" />
                 {isLastRetry 
-                  ? t('errorBoundary.finalRetry', 'Final Retry')
-                  : t('errorBoundary.retry', 'Retry')
+                  ? 'Final Retry'
+                  : 'Retry'
                 }
                 {retryCount > 0 && (
                   <span className="error-boundary-retry-count">
@@ -251,32 +249,32 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
             <button
               onClick={this.handleReset}
               className="error-boundary-button error-boundary-button--secondary"
-              aria-label={t('errorBoundary.reset', 'Reset error state')}
+              aria-label={'Reset error state'}
             >
-              {t('errorBoundary.reset', 'Reset')}
+              {'Reset'}
             </button>
 
             <button
               onClick={this.handleGoHome}
               className="error-boundary-button error-boundary-button--outline"
-              aria-label={t('errorBoundary.goHome', 'Go to homepage')}
+              aria-label={'Go to homepage'}
             >
               <Home size={16} className="mr-2" />
-              {t('errorBoundary.goHome', 'Go Home')}
+              {'Go Home'}
             </button>
           </div>
 
           {/* Support Info */}
           <div className="error-boundary-support">
             <p className="error-boundary-support-text">
-              {t('errorBoundary.support', 'If this problem persists, please contact support')}
+              {'If this problem persists, please contact support'}
             </p>
             <button
               onClick={() => window.location.href = 'mailto:support@nepa.com'}
               className="error-boundary-link"
-              aria-label={t('errorBoundary.contactSupport', 'Contact support')}
+              aria-label={'Contact support'}
             >
-              {t('errorBoundary.contactSupport', 'Contact Support')}
+              {'Contact Support'}
             </button>
           </div>
         </div>
